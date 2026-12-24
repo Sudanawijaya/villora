@@ -2,9 +2,13 @@
 
 AI-Powered Villa Management System
 
-Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M4** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Integrasi AI mengikuti [blueprint](docs/README.md).
+Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M5** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Concierge tamu tersedia di M5 sesuai [blueprint](docs/README.md).
 
 ![Situs tamu Villora](docs/images/stay.jpg)
+
+## M5 · AI Concierge
+
+[Panduan Windows, pilihan Gemini dan logika pencarian](docs/11-belajar-m5.md) · [Desktop](docs/images/concierge.jpg) · [Ponsel](docs/images/concierge-mobile.jpg)
 
 ## M4 · Operasional dan laporan
 
@@ -38,7 +42,7 @@ Buka [dashboard](http://127.0.0.1:8000/dashboard) dan tinjau foto serta deskrips
 | Frontend | React 19, TypeScript, Tailwind CSS 4, Vite |
 | Database | PostgreSQL 17, UUID untuk akun, sesi dan cache di database |
 | Pengujian | PHPUnit, Laravel Pint, ESLint, TypeScript, GitHub Actions |
-| Rencana M5 | Python FastAPI untuk AI Concierge |
+| M5 | Python FastAPI untuk AI Concierge |
 
 ## Menjalankan di laptop
 

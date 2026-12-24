@@ -32,3 +32,8 @@ Thumbs.db
 *.pem
 *.key
 /storage/inertia-devtools
+
+/ai/.venv/
+__pycache__/
+.pytest_cache/
+*.pyc

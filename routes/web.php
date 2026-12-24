@@ -1,11 +1,13 @@
 <?php
 
 use App\Http\Controllers\Catalog\BlockController;
+use App\Http\Controllers\Catalog\KnowledgeController;
 use App\Http\Controllers\Catalog\OperationsController;
 use App\Http\Controllers\Catalog\PropertyController;
 use App\Http\Controllers\Catalog\TeamController;
 use App\Http\Controllers\Catalog\UnitController;
 use App\Http\Controllers\Catalog\WorkspaceController;
+use App\Http\Controllers\ConciergeController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\StayController;
@@ -85,4 +87,11 @@ Route::middleware(['auth', ResolveTenant::class])->prefix('app/{tenant}')->contr
     Route::post('reservations/{id}/{action}', 'visit')->whereUuid('id')->whereIn('action', ['check-in', 'check-out', 'late', 'no-show']);
     Route::post('units/{unit}/repair', 'repair')->whereUuid('unit');
     Route::patch('tasks/{id}', 'task')->whereUuid('id');
+});
+
+Route::post('/api/v1/concierge/messages', ConciergeController::class)->middleware('throttle:15,1');
+Route::middleware(['auth', ResolveTenant::class])->prefix('app/{tenant}/properties/{property}/knowledge')->controller(KnowledgeController::class)->group(function () {
+    Route::get('/', 'index');
+    Route::post('/', 'publish');
+    Route::delete('/{document}', 'publish')->whereUuid('document');
 });

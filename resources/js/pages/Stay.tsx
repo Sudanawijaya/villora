@@ -1,3 +1,4 @@
+import Concierge from '../catalog/Concierge';
 import { Head } from '@inertiajs/react';
 import { ArrowUpRight, Search, SlidersHorizontal, MapPin } from 'lucide-react';
 import {
@@ -74,6 +75,16 @@ export default function Stay({
                     </button>
                 </form>
                 <Errors errors={errors} />
+                <Concierge
+                    key={String(en) + f.property}
+                    en={en}
+                    slug={site.slug}
+                    places={
+                        f.property
+                            ? properties.filter((p) => p.id === f.property)
+                            : properties
+                    }
+                />
                 <section id="collection">
                     <div className="row">
                         <h2>{t('Koleksi vila')}</h2>

@@ -53,3 +53,5 @@ Rilis siap didemonstrasikan bila dua permintaan serentak tidak bisa menjual unit
 [09 · Belajar M3 — launcher, reservasi, pembayaran simulasi dan refund](09-belajar-m3.md)
 
 [10 · Belajar M4 — kunjungan, tugas dan laporan pemilik](10-belajar-m4.md)
+
+[11 · Belajar M5 — AI Concierge untuk tamu](11-belajar-m5.md)

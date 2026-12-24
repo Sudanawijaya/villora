@@ -11,6 +11,7 @@ function PolicyForm({url,policy}:{url:string;policy:Policy|null}) {
 export default function Property({workspace:w,property:p,units,policy}:{workspace:Workspace;property:P;units:Page<UnitCard>;policy:Policy|null}) {
     const url=base(w)+'/properties/'+p.id;
     return <Layout w={w} title={p.name} subtitle={p.address} back={base(w)+'/properties'} action={<Badge published={p.publication_status==='published'}/>}><Head title={p.name}/>
+        {w.canEdit&&<Link className="cat-button secondary" href={url+"/knowledge"}>Kelola FAQ Concierge</Link>}
         <div className="cat-heading small"><h2>Unit vila</h2>{w.canEdit&&<Link className="cat-button" href={url+'/units/create'}>+ Unit baru</Link>}</div>
         <div className="cat-property-grid">{units.data.map(u=><Link className="cat-panel cat-unit-card" href={base(w)+'/units/'+u.id} key={u.id}>{u.image?<img src={u.image} alt={u.name}/>:<div className="cat-placeholder"><BedDouble size={36}/></div>}<div className="cat-unit-info"><div className="cat-card-icon"><small>{u.code}</small><Badge published={!!u.published_at&&p.publication_status==='published'}/></div><h2>{u.name}</h2><p className="cat-inline"><Users size={15}/> {u.max_guests} tamu · {u.amenities.map(a=>a.name).join(', ')||'Tanpa fasilitas'}</p><strong>{money(u.base_rate_idr)} <small>/ malam</small></strong></div></Link>)}</div>
         {!units.data.length&&<p className="cat-muted">Belum ada unit di properti ini.</p>}<Paginator page={units}/>

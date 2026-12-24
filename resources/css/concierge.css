@@ -1,0 +1,190 @@
+.stay .desk {
+    margin: 24px 0 0;
+    border-block: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.6;
+    min-width: 0;
+}
+.desk button,
+.desk a,
+.desk-toolbar,
+.desk form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.desk button {
+    cursor: pointer;
+}
+.desk button:disabled {
+    opacity: 0.48;
+    cursor: default;
+}
+.desk-toggle {
+    padding: 17px 2px;
+    width: 100%;
+    text-align: left;
+}
+.desk-toggle span {
+    font: 500 21px/1.2 var(--font-display);
+    letter-spacing: -0.025em;
+}
+.desk-toggle svg:last-child {
+    margin-left: auto;
+}
+.desk small,
+.desk-toolbar {
+    color: var(--sub);
+    font-size: 12px;
+}
+.desk-toggle small {
+    margin-left: 12px;
+}
+.desk-body {
+    padding: 8px 0 24px;
+    width: min(100%, 760px);
+    margin: auto;
+}
+.desk-toolbar {
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 0;
+}
+.stay .desk select {
+    width: min(60%, 340px);
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+.desk-log {
+    max-height: min(52dvh, 490px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 18px 10px 8px 0;
+}
+.stay .desk-intro h3 {
+    font-size: clamp(24px, 3vw, 36px);
+    margin: 10px 0 22px;
+}
+.desk-intro > div {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.desk-intro button {
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    padding: 11px 14px;
+    font-size: 13px;
+    text-align: left;
+}
+.desk-intro button:hover {
+    background: var(--panel);
+    border-color: var(--ink);
+}
+.desk-said {
+    width: fit-content;
+    max-width: 90%;
+    margin: 0 0 16px auto;
+    padding: 11px 18px;
+    border-radius: 18px 18px 3px;
+    background: var(--ink);
+    color: var(--paper);
+}
+.desk-answer {
+    border-left: 2px solid #b49b6a;
+    padding-left: 16px;
+    margin-bottom: 18px;
+}
+.stay .desk-answer p {
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 4px 0;
+    white-space: pre-line;
+    color: var(--ink);
+}
+.desk-unit {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 15px 18px;
+    margin: 12px 0;
+    border-radius: 10px;
+}
+.desk-unit a {
+    justify-content: space-between;
+    font-weight: 600;
+    min-height: 36px;
+}
+.desk-unit a:first-child {
+    font: 500 23px/1.25 var(--font-display);
+}
+.stay .desk summary {
+    font-size: 13px;
+    padding: 10px 0;
+}
+.stay .desk details {
+    border: none;
+}
+.stay .desk-unit summary {
+    font-size: 16px;
+}
+.desk form {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 7px 9px 7px 16px;
+    margin-bottom: 6px;
+}
+.desk form:focus-within {
+    border-color: var(--ink);
+}
+.stay .desk form input {
+    font-size: 16px;
+    outline: none;
+    color: var(--ink);
+}
+.desk form button {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 50%;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+}
+@media (max-width: 760px) {
+    .desk-toggle small {
+        display: none;
+    }
+    .desk-log {
+        max-height: 46dvh;
+    }
+    .desk-answer {
+        padding-left: 10px;
+    }
+    .desk-unit {
+        padding: 12px;
+    }
+}
+.desk-unit a img {
+    width: 84px;
+    height: 66px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+.desk-unit a span {
+    flex: 1;
+}
+.desk-unit a:first-child {
+    margin-bottom: 8px;
+}
+@media (max-width: 460px) {
+    .desk-unit a img {
+        width: 64px;
+        height: 60px;
+    }
+    .desk-unit a:first-child {
+        font-size: 19px;
+    }
+}

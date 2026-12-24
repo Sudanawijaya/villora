@@ -3,11 +3,13 @@
 use App\Domain\Booking\Notifications;
 use App\Domain\Booking\Reservations;
 use App\Domain\Catalog\DemoCatalog;
+use App\Domain\Concierge\Knowledge;
 use App\Domain\Operations\Visits;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 Artisan::command('villora:demo {--reset : Buat kata sandi demo baru}', function () {
@@ -73,3 +75,10 @@ Artisan::command('villora:tick', function () {
     $this->info('Notifikasi perlu ditinjau: '.DB::table('outbox')->whereNull('sent_at')->where('attempts', '>=', 5)->count());
 })->purpose('Lepas hold kedaluwarsa dan proses notifikasi');
 Schedule::command('villora:tick')->everyMinute()->withoutOverlapping(5);
+
+Artisan::command('villora:index-faq', function () {
+    if (DB::table('pg_extension')->where('extname', 'vector')->exists() && ! Schema::hasColumn('concierge_chunks', 'features')) {
+        DB::statement('ALTER TABLE concierge_chunks ADD COLUMN features vector(256)');
+    }
+    DB::table('concierge_documents')->whereNull('archived_at')->orderBy('id')->each(fn ($doc) => Knowledge::index($doc));
+})->purpose('Indeks ulang FAQ publik per properti setelah perubahan model atau aktivasi pgvector');

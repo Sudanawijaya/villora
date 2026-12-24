@@ -55,8 +55,31 @@ try {
     if ($listeners.Count -ne 1 -or $listeners[0].OwningProcess -ne $pgProcess -or $listeners[0].LocalAddress -ne '127.0.0.1') { throw 'Port 5433 bukan milik PostgreSQL Villora lokal.' }
     & $php scripts/verify-local.php
     if ($LASTEXITCODE) { throw 'Periksa .env lokal dan jalankan php artisan migrate dari shell Villora.' }
+    # Optional companion. Never attach to an existing listener or install Python globally.
+    $python = Join-Path $root 'ai\.venv\Scripts\python.exe'
+    $env:CONCIERGE_URL = 'http://127.0.0.1:8015'
+    $env:CONCIERGE_TOKEN = [guid]::NewGuid().ToString('N')
+    if ((Test-Path -LiteralPath $python) -and !(Get-VilloraListener 8015)) {
+        try {
+            # A Windows venv redirector can have a different PID from its listener.
+            $interpreter = & $python -I -c 'import sys; print(sys._base_executable)'
+            if ($LASTEXITCODE -or !(Test-Path -LiteralPath $interpreter)) { throw 'Python belum siap.' }
+            $ai = Start-Process -FilePath $interpreter -ArgumentList '-I -S serve.py' -WorkingDirectory "$root\ai" -WindowStyle Hidden -RedirectStandardOutput "$homeDir\ai.out" -RedirectStandardError "$homeDir\ai.err" -PassThru
+            $running += $ai
+            Wait-VilloraHttp 8015 'health' $ai
+            Write-Host 'Villora Concierge aktif.'
+        } catch {
+            $env:CONCIERGE_TOKEN = ''
+            Write-Warning 'FastAPI belum siap. Concierge memakai sumber lokal.'
+        }
+    } else {
+        $env:CONCIERGE_TOKEN = ''
+        Write-Host 'Concierge lokal aktif. Untuk FastAPI periksa ai\.venv dan port 8015.'
+    }
+    Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue
     $web = Start-Process -FilePath $php -ArgumentList ('-S 127.0.0.1:8000 "' + $router + '"') -WorkingDirectory "$root\public" -WindowStyle Hidden -RedirectStandardOutput "$homeDir\web.out" -RedirectStandardError "$homeDir\web.err" -PassThru
     $running += $web
+    Remove-Item Env:CONCIERGE_TOKEN -ErrorAction SilentlyContinue
     $front = Start-Process -FilePath $node -ArgumentList ('"' + $vite + '" --host 127.0.0.1 --port 5173 --strictPort') -WorkingDirectory $root -WindowStyle Hidden -RedirectStandardOutput "$homeDir\vite.out" -RedirectStandardError "$homeDir\vite.err" -PassThru
     $running += $front
     Wait-VilloraHttp 5173 '@vite/client' $front

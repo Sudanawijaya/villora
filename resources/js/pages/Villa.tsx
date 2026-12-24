@@ -1,3 +1,4 @@
+import Concierge from '../catalog/Concierge';
 import { Head } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -154,6 +155,13 @@ export default function Villa({
                                 {t('Foto belum tersedia')}
                             </div>
                         )}
+                        <Concierge
+                            key={String(en) + u.id}
+                            en={en}
+                            slug={site.slug}
+                            places={[u.property]}
+                            unit={u.id}
+                        />
                         <h3>{t('Detail vila')}</h3>
                         <p>{u.description}</p>
                         <p>

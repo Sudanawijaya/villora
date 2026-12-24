@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Domain\Booking\Reservations;
+use App\Domain\Booking\Stay;
+use App\Domain\Concierge\Answer;
+use App\Domain\Concierge\Knowledge;
+use App\Domain\Concierge\Question;
+use App\Models\Tenant;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+
+class ConciergeController extends Controller
+{
+    public function __invoke(Request $request)
+    {
+        $d = $request->validate(['slug' => 'required|string|max:80', 'property' => 'required|uuid', 'unit' => 'nullable|uuid', 'message' => 'required|string|max:450', 'language' => 'required|in:id,en', 'conversation' => 'required|uuid']);
+        $site = Tenant::where('slug', $d['slug'])->where('status', 'active')->firstOrFail();
+        $p = $site->properties()->where('publication_status', 'published')->findOrFail($d['property']);
+        $catalog = Stay::catalog($site)->where('property_id', $p->id);
+        if (! empty($d['unit'])) {
+            $catalog->whereKey($d['unit']);
+            (clone $catalog)->firstOrFail();
+        }
+        $key = 'concierge.'.hash('sha256', implode('|', [$site->id, $p->id, $d['unit'] ?? '', $request->user()?->id, $d['conversation'], $d['language']]));
+        $limit = 'ask:'.$request->session()->getId();
+        abort_if(RateLimiter::tooManyAttempts($limit, 60), 429);
+        RateLimiter::hit($limit, 3600);
+        $previous = $request->session()->get($key, []);
+        if (($previous['until'] ?? 0) < time()) {
+            $previous = [];
+        }
+        [$intent,$state] = Question::parse($d['message'], $previous);
+        $en = $d['language'] === 'en';
+        $reply = function ($message, $extras = []) use (&$intent) {
+            return response()->json($extras + ['intent' => $intent, 'message' => $message, 'model' => 'local', 'units' => [], 'source' => null], 200, ['Cache-Control' => 'no-store']);
+        };
+        if ($intent === 'deny') {
+            return $reply($en ? 'I can only help with public villa information.' : 'Saya hanya dapat membantu dengan informasi publik vila.');
+        }
+        if ($intent === 'invalid_count') {
+            return $reply($en ? 'Choose 1–50 guests.' : 'Masukkan 1–50 tamu.');
+        }
+        if ($intent === 'search' && ! isset($state['dates']) && ! isset($state['guests']) && preg_match('/jam|kapan|pukul|biaya|hours|when|time|cost/iu', $d['message']) && Knowledge::search($p, $d['language'], $d['message'])) {
+            $intent = 'faq';
+        }
+        if ($intent === 'search' || $intent === 'invalid_dates') {
+            $range = $state['dates'] ?? [];
+            $guests = $state['guests'] ?? null;
+            if ($range) {
+                try {
+                    Validator::make(['dates' => $range], ['dates' => 'array|size:2', 'dates.*' => 'date_format:Y-m-d|before:9999-01-01'])->validate();
+                    $dates = Stay::nights(...$range);
+                    if ($range[0] < now($p->timezone)->toDateString()) {
+                        $intent = 'invalid_dates';
+                    }
+                } catch (ValidationException) {
+                    $intent = 'invalid_dates';
+                }
+            }
+            if ($intent === 'invalid_dates') {
+                unset($state['dates']);
+            }
+            $state['until'] = time() + 1800;
+            $request->session()->put($key, $state);
+            if ($intent === 'invalid_dates') {
+                return $reply($en ? 'Send two valid dates (YYYY-MM-DD), up to 30 nights, starting today or later.' : 'Kirim dua tanggal valid (YYYY-MM-DD), mulai hari ini atau setelahnya, maksimal 30 malam.');
+            }
+            $catalog->where('max_guests', '>=', $guests ?? 1);
+            foreach ($state['features'] ?? [] as $feature) {
+                $catalog->whereHas('amenities', fn ($q) => $q->where('code', $feature));
+            }
+            $complete = $guests && $range;
+            if ($complete) {
+                foreach (DB::table('reservations')->where('tenant_id', $site->id)->where('property_id', $p->id)->where('status', 'held')->where('expires_at', '<=', now())->distinct()->pluck('unit_id') as $id) {
+                    Reservations::expire($id);
+                }
+                $catalog->whereDoesntHave('allocations', fn ($q) => $q->whereIn('stay_date', $dates))->with(['rates' => fn ($q) => $q->whereIn('stay_date', $dates)]);
+            }
+            $units = [];
+            foreach ($catalog->orderBy('name')->lazy(20) as $u) {
+                $nights = $complete ? Stay::price($u, $dates, $guests) : [];
+                if ($nights === null) {
+                    continue;
+                }
+                $params = $complete ? ['check_in' => $range[0], 'check_out' => $range[1], 'guests' => $guests] : [];
+                $photo = $u->media->sortBy('sort_order')->first();
+                $units[] = ['photo' => $photo ? "/stay/$site->slug/units/$u->id/photos/$photo->id" : null, 'name' => $u->name, 'capacity' => $u->max_guests, 'amenities' => $u->amenities->pluck('name'), 'nights' => $nights, 'total_idr' => $complete ? array_sum(array_column($nights, 'price_idr')) : null, 'url' => "/stay/$site->slug/units/$u->id".($params ? '?'.http_build_query($params) : '')];
+                if (count($units) === 5) {
+                    break;
+                }
+            }
+            $message = match (true) {
+                ! $units => $en ? 'No matching villas. Try other filters or dates.' : 'Belum ada vila yang cocok. Coba ubah kriteria atau tanggal.',
+                ! $guests => $en ? 'How many guests will be staying?' : 'Untuk berapa orang?',
+                ! $range => $en ? 'Which dates should I check?' : 'Kapan tanggal masuk dan keluar yang ingin dicek?',
+                default => $en ? "Available for $guests guests. Dates are not held yet." : "Tersedia untuk $guests tamu. Tanggal belum dikunci."
+            };
+
+            return $reply($message, ['units' => $units, 'checked' => now($p->timezone)->format('d M Y · H:i').' '.$p->timezone, 'dates' => $range, 'source' => ['id' => 'catalog', 'title' => $en ? 'Live catalogue' : 'Katalog langsung', 'text' => $p->name]]);
+        }
+        $policy = $p->policyVersions()->where('tenant_id', $site->id)->where('effective_at', '<=', now())->orderByDesc('version')->first();
+        $sources = Knowledge::search($p, $d['language'], $d['message']);
+        if ($policy && $intent !== 'faq') {
+            $text = match ($intent) {
+                'arrival' => 'Check-in · '.substr($p->check_in_time, 0, 5).' '.$p->timezone,
+                'departure' => 'Check-out · '.substr($p->check_out_time, 0, 5).' '.$p->timezone,
+                'cancellation' => $policy->cancellation_terms,
+                default => $policy->house_rules
+            };
+            $sources = [['id' => "policy:$policy->id:$intent", 'title' => ($en ? 'Stay policy' : 'Kebijakan menginap')." · v$policy->version", 'text' => $text]];
+        }
+        if (! $sources) {
+            return $reply($en ? 'I could not verify that from public information. Please confirm with the property team.' : 'Informasi ini belum ada di sumber publik. Silakan konfirmasi dengan pengelola vila.');
+        }
+        // Share only matching vocabulary from approved public text, never raw guest messages.
+        $terms = array_values(array_intersect(Knowledge::words($d['message']), Knowledge::words(implode(' ', array_column($sources, 'title')).' '.implode(' ', array_column($sources, 'text')))));
+        $result = Answer::select($intent, $d['language'], $sources, array_slice($terms, 0, 32));
+        $message = $result['excerpt'];
+        if (in_array($intent, ['arrival', 'departure'])) {
+            $message .= $en ? '. Please confirm exceptions with the property team.' : '. Untuk waktu lain, mohon konfirmasi dengan pengelola.';
+        }
+
+        return $reply($message, ['source' => $result['source'], 'model' => $result['model']]);
+    }
+}
