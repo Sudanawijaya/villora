@@ -2,9 +2,11 @@
 
 AI-Powered Villa Management System
 
-Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0** menyediakan autentikasi staf, halaman akun yang dilindungi, basis data PostgreSQL, build frontend dan pengujian. Katalog, transaksi serta AI masih berada dalam [blueprint](docs/README.md).
+Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M1** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif dan versi kebijakan. Reservasi, operasi serta AI masih berada dalam [blueprint](docs/README.md).
 
-![Halaman masuk Villora pada desktop](docs/images/login.jpg)
+![Katalog properti Villora pada desktop (data demo)](docs/images/catalog.jpg)
+
+[Pratinjau halaman masuk](docs/images/login.jpg)
 
 ## Tech Stack
 
@@ -49,6 +51,7 @@ Buka .env, sesuaikan DB_HOST, DB_PORT, DB_USERNAME dan DB_PASSWORD dengan instal
 ```bash
 php artisan migrate
 php artisan villora:demo
+php artisan villora:demo-catalog
 npm run build
 php artisan serve
 ```
@@ -79,7 +82,12 @@ Jika muncul error driver, periksa pdo_pgsql pada PHP CLI. Untuk kegagalan koneks
 - [Panduan kontribusi](AGENTS.md)
 - [Workflow CI](.github/workflows/ci.yml)
 
-Setelah M0, tahap M1 menambahkan bisnis, keanggotaan, akses per properti dan katalog. Akun yang bisa login pada M0 belum memiliki kewenangan pengelolaan properti.
+### Upgrade dari M0 ke M1
+
+Dari shell khusus Villora, jalankan `git pull --ff-only origin main`, `php artisan migrate`, `php artisan villora:demo-catalog` dan `npm run build` jika menggunakan aset statis. Perintah demo katalog menambah Aruna dan Sagara beserta akun contoh tanpa mengubah kata sandi owner M0. Catat kata sandi akun baru di terminal lokal; jangan unggah ke Git. Tidak perlu reset database, APP_KEY, XAMPP, atau instalasi PostgreSQL.
+
+- [Panduan memahami logika M1](docs/07-belajar-m1.md) — relasi database, alur request, aturan akses, dan latihan mandiri.
+- M2 berikutnya: pencarian publik, quote dan kalender ketersediaan.
 
 ## Aset dan atribusi
 

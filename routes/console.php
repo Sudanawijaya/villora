@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Catalog\DemoCatalog;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
@@ -23,3 +24,39 @@ Artisan::command('villora:demo {--reset : Buat kata sandi demo baru}', function 
     $this->info("Email: {$user->email}");
     $this->line("Kata sandi demo lokal: {$password}");
 })->purpose('Buat akun demo lokal dengan kata sandi acak');
+
+Artisan::command('villora:demo-catalog', function () {
+    if (! app()->environment('local')) {
+        $this->error('Katalog demo hanya tersedia di lingkungan lokal.');
+
+        return 1;
+    }
+    $owner = User::where('email', 'demo@example.test')->first();
+    if (! $owner) {
+        $this->error('Jalankan php artisan villora:demo terlebih dahulu.');
+
+        return 1;
+    }
+    $accounts = app(DemoCatalog::class)->seed($owner);
+    $this->info('Katalog demo Aruna dan Sagara tersedia. Kata sandi akun M0 tetap sama.');
+    foreach ($accounts as $email => $password) {
+        $this->line("$email — $password");
+    }
+    $this->line('Catat kata sandi akun baru secara lokal. Akun yang sudah ada tidak direset.');
+})->purpose('Buat katalog sintetis dua bisnis dan akun staf lokal');
+
+Artisan::command('villora:staff {email} {name}', function () {
+    if (! app()->environment('local')) {
+        $this->error('Provisioning ini hanya tersedia di lingkungan lokal.');
+
+        return 1;
+    }
+    $data = validator(['email' => Str::lower($this->argument('email')), 'name' => $this->argument('name')], [
+        'email' => ['required', 'email', 'max:254', 'unique:users,email'],
+        'name' => ['required', 'string', 'max:120'],
+    ])->validate();
+    $password = Str::random(22);
+    User::create([...$data, 'password' => $password]);
+    $this->info('Akun lokal dibuat tanpa keanggotaan. Pemilik dapat menambahkannya melalui menu Tim.');
+    $this->line("Kata sandi lokal: $password");
+})->purpose('Provisioning akun staf lokal tanpa hak bisnis');

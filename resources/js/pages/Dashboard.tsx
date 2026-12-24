@@ -1,35 +1,14 @@
 import { Head, Link } from '@inertiajs/react';
-import { LogOut } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { ArrowUpRight, Building2, LogOut } from 'lucide-react';
 import Portal from '../layouts/Portal';
-import { copy } from '../locales/id';
+import { roles } from '../catalog/ui';
 
-const localTime = new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Makassar', dateStyle: 'long', timeStyle: 'short',
-});
-
-export default function Dashboard({ user }: { user: { name: string; email: string } }) {
-    const [now, setNow] = useState(() => new Date());
-    useEffect(() => {
-        const timer = window.setInterval(() => setNow(new Date()), 1000);
-        return () => window.clearInterval(timer);
-    }, []);
-
-    return (
-        <Portal>
-            <Head title={copy.dashboard} />
-            <h1 className="font-display text-4xl wrap-anywhere text-pine">{copy.hello}{user.name}</h1>
-            <dl className="my-8 divide-y divide-black/15 border-y border-black/15">
-                {[[copy.account, user.email], [copy.time, localTime.format(now)]].map(([title, value]) => (
-                    <div key={title} className="py-5">
-                        <dt className="mb-1 text-sm text-neutral-600">{title}</dt>
-                        <dd className="font-semibold wrap-anywhere">{value}</dd>
-                    </div>
-                ))}
-            </dl>
-            <Link as="button" method="post" href="/logout" className="flex h-12 items-center gap-3 rounded-xl bg-pine px-6 text-sm font-semibold text-white">
-                <LogOut size={17} />{copy.signOut}
-            </Link>
-        </Portal>
-    );
+export default function Dashboard({user,businesses}:{user:{name:string;email:string};businesses:{name:string;slug:string;role:string}[]}) {
+    return <Portal><Head title="Pilih bisnis"/><h1 className="font-display text-4xl wrap-anywhere text-pine">Halo, {user.name}</h1>
+        <p className="mt-3 text-sm text-neutral-600">{user.email}</p>
+        <h2 className="mt-8 mb-3 font-semibold text-pine">Pilih bisnis</h2>
+        <div className="space-y-3">{businesses.map(b=><Link key={b.slug} href={'/app/'+b.slug} className="flex items-center gap-4 rounded-xl border border-black/10 bg-white p-4 hover:border-pine"><Building2 className="text-pine" size={22}/><span className="flex-1"><strong className="block text-sm">{b.name}</strong><span className="text-xs text-neutral-600">{roles[b.role]}</span></span><ArrowUpRight size={18}/></Link>)}</div>
+        {!businesses.length&&<p className="text-sm text-neutral-600">Belum ada bisnis yang dapat diakses. Hubungi pemilik bisnis untuk mendapatkan keanggotaan.</p>}
+        <Link as="button" method="post" href="/logout" className="mt-8 flex items-center gap-3 text-sm font-semibold text-pine"><LogOut size={17}/>Keluar</Link>
+    </Portal>;
 }

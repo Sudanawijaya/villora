@@ -14,6 +14,7 @@ Villora adalah sistem pengelolaan vila bagi operator yang menerima reservasi lan
 | [04 · Pengalaman pengguna](04-design.md) | Navigasi, tata letak, interaksi, tampilan ponsel dan aksesibilitas |
 | [05 · Kecerdasan buatan](05-ai.md) | RAG, akses data langsung, evaluasi, privasi dan pengembangan model |
 | [06 · Implementasi dan pengujian](06-delivery.md) | Backlog, penerimaan, CI, rilis, pemantauan dan naskah demo |
+| [07 · Belajar M1](07-belajar-m1.md) | Implementasi nyata, alur request, latihan dan pengujian |
 
 ## Sasaran rilis
 
