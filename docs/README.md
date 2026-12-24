@@ -1,0 +1,48 @@
+# Villora · Blueprint produk dan rekayasa
+
+Versi 1.0 · 24 Desember 2026 · Usulan desain untuk portofolio
+
+Villora adalah sistem pengelolaan vila bagi operator yang menerima reservasi langsung. Tiga pertanyaan menentukan desainnya. Unit mana yang bisa dijual untuk tanggal tertentu? Apa yang harus disiapkan staf hari ini? Berapa pendapatan yang benar-benar berasal dari malam menginap?
+
+## Peta dokumen
+
+| Panduan | Keputusan yang dibahas |
+| --- | --- |
+| [01 · Produk dan operasi](01-product.md) | Pengguna, akses, aturan harga, pembayaran, pembatalan, pergantian tamu |
+| [02 · Arsitektur dan API](02-architecture.md) | Batas layanan, transaksi, kontrak HTTP, error, integrasi |
+| [03 · Data dan ERD](03-data.md) | Relasi, kunci, isolasi bisnis, kalender dan pencegahan bentrok |
+| [04 · Pengalaman pengguna](04-design.md) | Navigasi, tata letak, interaksi, tampilan ponsel dan aksesibilitas |
+| [05 · Kecerdasan buatan](05-ai.md) | RAG, akses data langsung, evaluasi, privasi dan pengembangan model |
+| [06 · Implementasi dan pengujian](06-delivery.md) | Backlog, penerimaan, CI, rilis, pemantauan dan naskah demo |
+
+## Sasaran rilis
+
+**Demo inti** memperlihatkan satu reservasi lengkap. Tamu menemukan unit, memeriksa harga, menahan tanggal selama 15 menit, lalu membayar melalui simulator. Resepsionis menyelesaikan check-in dan check-out. Petugas menyiapkan unit untuk tamu berikutnya. Pemilik melihat data dari reservasi yang sama.
+
+**Rilis portofolio** menambahkan dua fitur AI. Tamu menerima jawaban bersumber beserta harga aktual. Pemilik dapat memeriksa hitungan di balik ringkasan bisnis. Seluruh langkah inti tetap berjalan saat layanan AI mati.
+
+**Pengembangan lanjutan** mencakup integrasi pembayaran nyata, sinkronisasi kanal penjualan, inventaris, analisis ulasan, prediksi hunian dan saran harga. Jangan membuka transaksi nyata pada versi demo.
+
+## Contoh utama untuk desain dan pengujian
+
+Seluruh nama dan angka berikut adalah data simulasi. Operator Aruna mengelola properti Taman Ubud. Unit Teratai menampung empat orang. Tamu mencari vila dengan kolam privat untuk 10–13 Juli 2027.
+
+| Malam | Tarif tersimpan |
+| --- | ---: |
+| 10 Juli | Rp2.000.000 |
+| 11 Juli | Rp2.200.000 |
+| 12 Juli | Rp2.000.000 |
+| **3 malam** | **Rp6.200.000** |
+
+Tanggal 13 adalah tanggal keluar. Tamu lain boleh memesan mulai tanggal 13. Bila kamar belum bersih, sistem menahan check-in berikutnya, sementara reservasi tetap sah. Gunakan operator kedua bernama Sagara untuk membuktikan bahwa pencarian, laporan, dan AI tidak membocorkan data antarbisnis.
+
+## Asumsi awal yang dapat diubah
+
+- Satu bisnis menjadi satu tenant. Satu properti memiliki satu atau lebih unit. Satu reservasi menjual satu unit utuh. Penjualan per kamar dan paket beberapa unit ditunda.
+- Target awal Bali, mata uang IDR, zona waktu bawaan Asia/Makassar. UI Indonesia dan Inggris. Harga demo sudah final tanpa biaya tambahan. Ketentuan operasional contoh perlu ditinjau tiap operator sebelum digunakan secara komersial.
+- Tamu boleh memesan tanpa akun. Pembayaran demo lunas di muka. Tim internal masuk melalui akun dengan penugasan properti.
+- Website publik dan dashboard berbagi aplikasi Laravel. Python ditambahkan saat pengembangan AI. Skala awal cukup dengan satu basis data PostgreSQL dan satu antrean pekerjaan.
+
+## Kriteria selesai
+
+Rilis siap didemonstrasikan bila dua permintaan serentak tidak bisa menjual unit yang sama, pemilik dapat menelusuri angka ke transaksi, staf hanya melihat tugas yang diizinkan, dan penguji bisa mengulangi demo dari basis data uji yang bersih. Catat hasil pengujian aktual terpisah dari target di dokumen ini.
