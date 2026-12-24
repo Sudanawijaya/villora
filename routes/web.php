@@ -1,14 +1,29 @@
 <?php
 
+use App\Http\Controllers\Catalog\BlockController;
 use App\Http\Controllers\Catalog\PropertyController;
 use App\Http\Controllers\Catalog\TeamController;
 use App\Http\Controllers\Catalog\UnitController;
 use App\Http\Controllers\Catalog\WorkspaceController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\StayController;
 use App\Http\Middleware\ResolveTenant;
+use App\Models\Tenant;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+Route::get('/', fn () => redirect(Tenant::where('slug', 'aruna-demo')->where('status', 'active')->exists() ? '/stay/aruna-demo' : '/dashboard'));
+Route::get('/stay/{slug}', [StayController::class, 'index']);
+Route::get('/stay/{slug}/search', [StayController::class, 'index']);
+Route::get('/stay/{slug}/units/{unit}', [StayController::class, 'detail'])->whereUuid('unit');
+Route::get('/stay/{slug}/units/{unit}/photos/{photo}', [StayController::class, 'photo'])->whereUuid(['unit', 'photo']);
+Route::get('/api/v1/sites/{slug}/availability', [StayController::class, 'index'])->middleware('throttle:120,1');
+Route::post('/api/v1/quotes', [StayController::class, 'quote'])->middleware('throttle:30,1');
+foreach (['app/{tenant}', 'api/v1/sites/{tenant}'] as $prefix) {
+    Route::middleware(['auth', ResolveTenant::class])->prefix($prefix)->group(function () {
+        Route::post('units/{unit}/blocks', [BlockController::class, 'change'])->whereUuid('unit');
+        Route::delete('units/{unit}/blocks/{block}', [BlockController::class, 'change'])->whereUuid(['unit', 'block']);
+    });
+}
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [SessionController::class, 'create'])->name('login');

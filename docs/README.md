@@ -47,3 +47,5 @@ Tanggal 13 adalah tanggal keluar. Tamu lain boleh memesan mulai tanggal 13. Bila
 ## Kriteria selesai
 
 Rilis siap didemonstrasikan bila dua permintaan serentak tidak bisa menjual unit yang sama, pemilik dapat menelusuri angka ke transaksi, staf hanya melihat tugas yang diizinkan, dan penguji bisa mengulangi demo dari basis data uji yang bersih. Catat hasil pengujian aktual terpisah dari target di dokumen ini.
+
+[08 · Belajar M2 — pencarian, penawaran dan kalender](08-belajar-m2.md)

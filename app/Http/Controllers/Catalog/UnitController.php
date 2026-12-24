@@ -43,6 +43,7 @@ class UnitController extends CatalogController
                     'id' => $m->id, 'alt' => $m->alt,
                     'url' => route('catalog.media.show', [$tenant, $u->id, $m->id], false),
                 ]),
+                'blocks' => $a->editsCatalog() ? DB::table('blocks')->where('tenant_id', $a->tenant->id)->where('unit_id', $u->id)->whereNull('released_at')->orderBy('start_date')->get(['id', 'start_date', 'end_date', 'reason']) : [],
                 'rates' => $u->rates()->where('tenant_id', $a->tenant->id)->orderBy('stay_date')->paginate(20),
             ],
             'amenities' => Amenity::orderBy('name')->get(),

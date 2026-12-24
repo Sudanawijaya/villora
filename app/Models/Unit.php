@@ -26,6 +26,11 @@ class Unit extends Model
         return $this->hasMany(Rate::class);
     }
 
+    public function allocations(): HasMany
+    {
+        return $this->hasMany(Allocation::class);
+    }
+
     public function media(): HasMany
     {
         return $this->hasMany(Media::class);

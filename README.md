@@ -2,9 +2,21 @@
 
 AI-Powered Villa Management System
 
-Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M1** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif dan versi kebijakan. Reservasi, operasi serta AI masih berada dalam [blueprint](docs/README.md).
+Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M2** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga. Reservasi, operasi serta AI masih berada dalam [blueprint](docs/README.md).
 
-![Katalog properti Villora pada desktop (data demo)](docs/images/catalog.jpg)
+![Situs tamu Villora](docs/images/stay.jpg)
+
+## M2 · Situs tamu
+
+Jika sudah memakai M1, jalankan dari shell Villora dengan PostgreSQL aktif.
+
+```bash
+git pull --ff-only origin main
+php artisan migrate
+npm run build
+```
+
+Buka [dashboard](http://127.0.0.1:8000/dashboard) dan tinjau foto serta deskripsi sebelum menerbitkan unit. Unit yang sudah terbit beserta galerinya kini dapat diakses publik di situs operator. Draf tidak diterbitkan otomatis. Buka [Aruna](http://127.0.0.1:8000/stay/aruna-demo) atau [Sagara](http://127.0.0.1:8000/stay/sagara-demo). Halaman utama mengarah ke Aruna jika aktif. [Panduan M2 dan latihan](docs/08-belajar-m2.md) · [Dashboard](docs/images/catalog.jpg)
 
 [Pratinjau halaman masuk](docs/images/login.jpg)
 
@@ -87,8 +99,10 @@ Jika muncul error driver, periksa pdo_pgsql pada PHP CLI. Untuk kegagalan koneks
 Dari shell khusus Villora, jalankan `git pull --ff-only origin main`, `php artisan migrate`, `php artisan villora:demo-catalog` dan `npm run build` jika menggunakan aset statis. Perintah demo katalog menambah Aruna dan Sagara beserta akun contoh tanpa mengubah kata sandi owner M0. Catat kata sandi akun baru di terminal lokal; jangan unggah ke Git. Tidak perlu reset database, APP_KEY, XAMPP, atau instalasi PostgreSQL.
 
 - [Panduan memahami logika M1](docs/07-belajar-m1.md) — relasi database, alur request, aturan akses, dan latihan mandiri.
-- M2 berikutnya: pencarian publik, quote dan kalender ketersediaan.
+- M3 berikutnya mencakup penahanan tanggal, reservasi dan pembayaran simulasi.
 
 ## Aset dan atribusi
 
 Kerangka dari [Laravel 13](https://github.com/laravel/laravel/tree/13.x) menggunakan [lisensi MIT Laravel](docs/LICENSE-Laravel.md). [Foto ilustrasi vila](https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1300&q=80&fit=crop&fm=webp) berasal dari [Unsplash](https://unsplash.com/license). Font Playfair Display dan Plus Jakarta Sans dimuat secara lokal lewat Fontsource. Ikon menggunakan Lucide.
+
+Foto utama situs tamu merupakan [ilustrasi resort dari Unsplash](https://images.unsplash.com/photo-1566073771259-6a8506099945) dengan [lisensi Unsplash](https://unsplash.com/license). Foto ini tidak mewakili lokasi bisnis nyata.
