@@ -1,6 +1,9 @@
 import { Link, useForm, router } from '@inertiajs/react';
 import {
     CalendarDays,
+    ClipboardList,
+    ChartColumn,
+    CalendarRange,
     Building2,
     LayoutDashboard,
     Users,
@@ -137,6 +140,59 @@ export function Layout({
                             <CalendarDays size={19} /> Reservasi
                         </Link>
                     )}
+                    {[
+                        {
+                            path: 'today',
+                            title: 'Hari ini',
+                            Icon: Sun,
+                            show: w.canView,
+                        },
+                        {
+                            path: 'calendar',
+                            title: 'Kalender',
+                            Icon: CalendarRange,
+                            show: w.canView,
+                        },
+                        {
+                            path: 'tasks',
+                            title: 'Tugas',
+                            Icon: ClipboardList,
+                            show: w.role !== 'finance',
+                        },
+                        {
+                            path: 'reports',
+                            title: 'Laporan',
+                            Icon: ChartColumn,
+                            show: w.canEdit || w.role === 'finance',
+                        },
+                    ].map(({ path, title, Icon, show }) => {
+                        const href = root + '/' + path;
+                        const property = new URLSearchParams(
+                            location.search,
+                        ).get('property');
+                        return (
+                            show && (
+                                <Link
+                                    key={path}
+                                    href={
+                                        href +
+                                        (property
+                                            ? '?property=' +
+                                              encodeURIComponent(property)
+                                            : '')
+                                    }
+                                    className={
+                                        location.pathname === href
+                                            ? 'selected'
+                                            : ''
+                                    }
+                                >
+                                    <Icon size={19} />
+                                    {title}
+                                </Link>
+                            )
+                        );
+                    })}
                 </nav>
                 <div className="cat-account">
                     <strong>{w.user.name}</strong>

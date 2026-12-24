@@ -104,7 +104,7 @@ class ReservationController extends Controller
     public function index(Request $request, string $tenant)
     {
         $a = $request->attributes->get(TenantAccess::class);
-        $status = $request->validate(['status' => 'nullable|in:held,expired,confirmed,cancelled,review'])['status'] ?? null;
+        $status = $request->validate(['status' => 'nullable|in:held,expired,confirmed,cancelled,review,checked_in,checked_out,no_show'])['status'] ?? null;
         $query = $this->staff($request);
         Reservations::expire();
         if ($status === 'review') {

@@ -3,6 +3,7 @@
 use App\Domain\Booking\Notifications;
 use App\Domain\Booking\Reservations;
 use App\Domain\Catalog\DemoCatalog;
+use App\Domain\Operations\Visits;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +68,7 @@ Artisan::command('villora:staff {email} {name}', function () {
 
 Artisan::command('villora:tick', function () {
     Reservations::expire();
+    Visits::nightly();
     Notifications::deliver();
     $this->info('Notifikasi perlu ditinjau: '.DB::table('outbox')->whereNull('sent_at')->where('attempts', '>=', 5)->count());
 })->purpose('Lepas hold kedaluwarsa dan proses notifikasi');

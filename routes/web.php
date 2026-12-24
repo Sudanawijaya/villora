@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Catalog\BlockController;
+use App\Http\Controllers\Catalog\OperationsController;
 use App\Http\Controllers\Catalog\PropertyController;
 use App\Http\Controllers\Catalog\TeamController;
 use App\Http\Controllers\Catalog\UnitController;
@@ -77,4 +78,11 @@ Route::controller(ReservationController::class)->middleware('throttle:100,1')->g
         Route::post('/{id}/reconcile', 'reconcile')->whereUuid('id');
         Route::post('/{id}/refund', 'refund')->whereUuid('id');
     });
+});
+
+Route::middleware(['auth', ResolveTenant::class])->prefix('app/{tenant}')->controller(OperationsController::class)->group(function () {
+    Route::get('{section}', 'index')->whereIn('section', ['today', 'calendar', 'tasks', 'reports']);
+    Route::post('reservations/{id}/{action}', 'visit')->whereUuid('id')->whereIn('action', ['check-in', 'check-out', 'late', 'no-show']);
+    Route::post('units/{unit}/repair', 'repair')->whereUuid('unit');
+    Route::patch('tasks/{id}', 'task')->whereUuid('id');
 });
