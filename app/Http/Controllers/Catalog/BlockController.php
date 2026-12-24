@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Catalog;
 
+use App\Domain\Booking\Reservations;
 use App\Domain\Booking\Stay;
 use App\Domain\Catalog\CatalogAudit;
 use App\Models\Unit;
@@ -16,6 +17,7 @@ class BlockController extends CatalogController
     {
         $a = $this->access($request, 'edit');
         $u = $a->unit($unit);
+        Reservations::expire($u->id);
         $data = $request->validate(['reason' => 'required|string|max:300', ...($block ? [] : ['start_date' => 'required|date_format:Y-m-d|after:1900-01-01|before:9999-01-01', 'end_date' => 'required|date_format:Y-m-d|after:start_date|before:9999-01-01'])]);
         $scope = ['tenant_id' => $a->tenant->id, 'unit_id' => $u->id];
 

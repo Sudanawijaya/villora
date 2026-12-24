@@ -14,7 +14,12 @@ import {
     type Night,
 } from '../catalog/Guest';
 import { money, Errors } from '../catalog/ui';
-type Quote = { total_idr: number; nights: Night[]; expires_at: string };
+type Quote = {
+    quote_id: string;
+    total_idr: number;
+    nights: Night[];
+    expires_at: string;
+};
 export default function Villa({
     site,
     villa: u,
@@ -318,6 +323,17 @@ export default function Villa({
                                           )}
                                 </button>
                                 {error && <p role="alert">{t(error)}</p>}
+                                {quote && !expired && (
+                                    <a
+                                        className="outline"
+                                        href={'/checkout/' + quote.quote_id}
+                                    >
+                                        {g.en
+                                            ? 'Continue to checkout'
+                                            : 'Lanjut ke pemesanan'}{' '}
+                                        →
+                                    </a>
+                                )}
                                 {quote && (
                                     <p>
                                         {expired

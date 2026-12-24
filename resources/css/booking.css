@@ -1,0 +1,191 @@
+.bookings {
+    padding-block: 42px 80px;
+}
+.bookings h1 {
+    font-size: clamp(34px, 4vw, 62px);
+    margin-bottom: 34px;
+}
+.booking,
+.orders {
+    color: var(--ink, var(--fg));
+    overflow-wrap: anywhere;
+}
+.booking .goBack {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 26px;
+}
+.booking-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+    gap: 7%;
+    align-items: start;
+}
+.booking-grid aside {
+    border: 1px solid var(--line);
+    background: var(--panel, var(--surface));
+    overflow: hidden;
+    border-radius: 12px;
+    padding: 0;
+    position: sticky;
+    top: 24px;
+}
+.booking-photo {
+    width: 100%;
+    object-fit: cover;
+    height: 170px;
+    background: url(/images/stay.webp) center 56% / cover;
+}
+.receipt {
+    padding: 26px;
+}
+.booking h3 {
+    font: 500 26px/1.25 var(--font-display);
+    margin: 24px 0 14px;
+}
+.receipt h3 {
+    margin-top: 6px;
+}
+.booking .row,
+.booking .clock,
+.orders .order,
+.orders nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    font-variant-numeric: tabular-nums;
+}
+.booking .total {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+    margin-top: 12px;
+    font-size: 18px;
+}
+.booking .clock {
+    padding: 16px 18px;
+    border-block: 1px solid var(--line);
+    justify-content: flex-start;
+    background: var(--panel, var(--surface));
+    color: inherit;
+}
+.clock strong {
+    margin-left: auto;
+    font-size: 18px;
+}
+.booking form label {
+    display: grid;
+    gap: 7px;
+    margin: 16px 0;
+    font-size: 14px;
+}
+.booking form input:not([type='checkbox']) {
+    border: 1px solid var(--line);
+    background: var(--panel, var(--surface));
+    color: inherit;
+    border-radius: 6px;
+    padding: 13px;
+    width: 100%;
+    font-size: 16px;
+    height: 48px;
+}
+.booking form .agreement {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+.agreement input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    accent-color: #153d35;
+    margin-top: 3px;
+}
+.booking .primary,
+.booking .outline {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    margin-block: 14px;
+    gap: 8px;
+    padding: 14px;
+    min-height: 48px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+}
+.booking .outline:hover,
+.orders .order:hover {
+    background: var(--panel, var(--soft));
+}
+.booking [role='alert'] {
+    color: #bf5539;
+}
+.booking details {
+    margin-top: 24px;
+    border-top: 1px solid var(--line);
+}
+.booking summary {
+    padding: 16px 0;
+    cursor: pointer;
+}
+.booking button:disabled {
+    opacity: 0.6;
+}
+.orders nav {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+.orders nav a {
+    padding: 12px 15px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+}
+.orders nav [aria-current] {
+    background: var(--accent);
+    color: var(--surface);
+}
+.orders .order {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr auto;
+    padding: 22px 12px;
+    border-top: 1px solid var(--line);
+}
+.orders small {
+    display: block;
+    margin-top: 6px;
+}
+@media (max-width: 850px) {
+    .booking-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+    .booking-grid aside {
+        position: static;
+        grid-row: 1;
+    }
+    .booking-photo {
+        height: 110px;
+    }
+    .receipt {
+        padding: 18px;
+    }
+    .orders .order {
+        grid-template-columns: 1fr auto;
+        font-size: 13px;
+    }
+    .booking .row {
+        flex-wrap: wrap;
+    }
+    .bookings {
+        padding-block: 24px;
+    }
+    .booking .clock {
+        font-size: 12px;
+    }
+}

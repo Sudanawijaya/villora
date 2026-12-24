@@ -5,6 +5,7 @@ use App\Http\Controllers\Catalog\PropertyController;
 use App\Http\Controllers\Catalog\TeamController;
 use App\Http\Controllers\Catalog\UnitController;
 use App\Http\Controllers\Catalog\WorkspaceController;
+use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\StayController;
 use App\Http\Middleware\ResolveTenant;
@@ -55,5 +56,25 @@ Route::middleware('auth')->group(function () {
         Route::get('team', [TeamController::class, 'index'])->name('team');
         Route::post('team', [TeamController::class, 'store']);
         Route::patch('team/{member}', [TeamController::class, 'update'])->whereUuid('member');
+    });
+});
+
+Route::controller(ReservationController::class)->middleware('throttle:100,1')->group(function () {
+    Route::get('/checkout/{id}', 'checkout')->whereUuid('id');
+    Route::get('/booking/{id}', 'show')->whereUuid('id');
+    Route::get('/stay/{slug}/bookings', 'history');
+    Route::get('/guest-access', fn () => inertia('GuestAccess'));
+    Route::post('/guest-access', 'redeem')->middleware('throttle:10,1');
+    Route::post('/api/v1/reservations', 'create');
+    Route::get('/api/v1/reservations/{id}', 'show')->whereUuid('id');
+    Route::post('/api/v1/reservations/{id}/payments', 'payment')->whereUuid('id');
+    Route::post('/api/v1/reservations/{id}/cancel', 'cancel')->whereUuid('id');
+    Route::post('/api/v1/webhooks/payments/simulator/{payment}', 'webhook')->whereUuid('payment')->middleware('signed:relative')->name('simulator');
+    Route::middleware(['auth', ResolveTenant::class])->prefix('app/{tenant}/reservations')->group(function () {
+        Route::get('/', 'index');
+        Route::get('/{id}', 'manage')->whereUuid('id');
+        Route::post('/{id}/cancel', 'staffCancel')->whereUuid('id');
+        Route::post('/{id}/reconcile', 'reconcile')->whereUuid('id');
+        Route::post('/{id}/refund', 'refund')->whereUuid('id');
     });
 });

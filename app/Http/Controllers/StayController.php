@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Booking\Reservations;
 use App\Domain\Booking\Stay;
 use App\Models\Amenity;
 use App\Models\Tenant;
@@ -48,6 +49,7 @@ class StayController extends Controller
 
     public function index(Request $r, string $slug)
     {
+        Reservations::expire();
         $site = $this->site($slug);
         [$filters,$dates] = $this->filters($r, $r->is('api/*'));
         $properties = $site->properties()->where('publication_status', 'published')->orderBy('name')->get(['id', 'name', 'timezone']);
@@ -92,6 +94,7 @@ class StayController extends Controller
 
     public function detail(Request $r, string $slug, string $unit)
     {
+        Reservations::expire();
         $site = $this->site($slug);
         $u = Stay::catalog($site)->findOrFail($unit);
         [$filters,$dates] = $this->filters($r);
@@ -111,6 +114,7 @@ class StayController extends Controller
 
     public function quote(Request $r)
     {
+        Reservations::expire();
         $r->validate(['slug' => 'required|string|max:80', 'unit_id' => 'required|uuid', 'guests' => 'required|integer']);
         [$filters,$dates] = $this->filters($r, true);
         $site = $this->site($r->slug);

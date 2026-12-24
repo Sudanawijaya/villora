@@ -92,6 +92,9 @@ export function Frame({
                         Villora
                     </a>
                     <div className="middle">
+                        <a href={url(site) + '/bookings'}>
+                            {g.en ? 'My stays' : 'Pesanan saya'}
+                        </a>
                         <a
                             href={
                                 home ? '#collection' : url(site) + '#collection'
@@ -142,6 +145,9 @@ export function Frame({
                         Villora
                     </a>
                     <span>{site.name}</span>
+                    <a href={url(site) + '/bookings'}>
+                        {g.en ? 'My stays' : 'Pesanan saya'}
+                    </a>
                     <a href="/dashboard">{t('Portal staf')} ↗</a>
                 </div>
             </footer>

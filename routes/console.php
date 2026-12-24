@@ -1,8 +1,12 @@
 <?php
 
+use App\Domain\Booking\Notifications;
+use App\Domain\Booking\Reservations;
 use App\Domain\Catalog\DemoCatalog;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 
 Artisan::command('villora:demo {--reset : Buat kata sandi demo baru}', function () {
@@ -60,3 +64,10 @@ Artisan::command('villora:staff {email} {name}', function () {
     $this->info('Akun lokal dibuat tanpa keanggotaan. Pemilik dapat menambahkannya melalui menu Tim.');
     $this->line("Kata sandi lokal: $password");
 })->purpose('Provisioning akun staf lokal tanpa hak bisnis');
+
+Artisan::command('villora:tick', function () {
+    Reservations::expire();
+    Notifications::deliver();
+    $this->info('Notifikasi perlu ditinjau: '.DB::table('outbox')->whereNull('sent_at')->where('attempts', '>=', 5)->count());
+})->purpose('Lepas hold kedaluwarsa dan proses notifikasi');
+Schedule::command('villora:tick')->everyMinute()->withoutOverlapping(5);
