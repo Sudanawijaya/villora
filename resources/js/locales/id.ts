@@ -1,0 +1,18 @@
+export const copy = {
+    brand: 'Villora',
+    portal: 'Portal pengelola vila',
+    signIn: 'Masuk',
+    welcome: 'Selamat datang',
+    hint: 'Gunakan akun staf untuk masuk ke Villora.',
+    email: 'Alamat email',
+    password: 'Kata sandi',
+    show: 'Tampilkan kata sandi',
+    hide: 'Sembunyikan kata sandi',
+    remember: 'Ingat saya',
+    submitting: 'Memeriksa akun…',
+    dashboard: 'Beranda',
+    hello: 'Halo, ',
+    account: 'Akun aktif',
+    signOut: 'Keluar',
+    time: 'Waktu Bali',
+};

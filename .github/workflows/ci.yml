@@ -1,0 +1,63 @@
+name: Villora CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: villora
+          POSTGRES_DB: villora_test
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U villora -d villora_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_DATABASE: villora_test
+      DB_USERNAME: villora
+      DB_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, pdo_pgsql, xml, curl, zip
+          tools: composer:v2
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: |
+          cp .env.example .env
+          composer validate --strict
+          composer install --prefer-dist --no-interaction --no-progress
+          php artisan key:generate
+          npm ci
+      - name: Check PHP and frontend
+        run: |
+          vendor/bin/pint --test
+          npm run lint
+          npm run typecheck
+          npm run build
+      - name: Migrate and run feature tests
+        run: |
+          php artisan migrate --force
+          php artisan test

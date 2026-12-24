@@ -1,0 +1,18 @@
+@import 'tailwindcss' source(none);
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/playfair-display';
+@source '../js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+    --font-display: 'Playfair Display Variable', serif;
+    --color-pine: #153d35;
+    --color-ink: #202421;
+    --color-linen: #f8f7f3;
+}
+
+@layer base {
+    body { @apply bg-linen font-sans text-ink antialiased; }
+    button:not(:disabled), input[type=checkbox] { cursor: pointer; }
+    :focus-visible { outline: 3px solid #387b68; outline-offset: 3px; }
+}
