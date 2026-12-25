@@ -59,3 +59,10 @@ def test_adapter_without_live_credentials(monkeypatch):
     monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     choice, tokens = asyncio.run(main.gemini(main.Context(**payload)))
     assert tokens == 81 and choice.source_id == "v1"
+
+
+def test_owner_summary_accepts_only_scoped_input():
+    data = dict(payload, intent="owner_report", terms=["occupancy"],
+                sources=[dict(id="report-occupancy-0", title="Occupancy", text="3 / 5")])
+    assert post(data).json()["excerpt"] == "3 / 5"
+    assert post(dict(data, guests=["private"])).status_code == 422

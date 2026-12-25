@@ -3,6 +3,7 @@ import {
     CalendarDays,
     ClipboardList,
     ChartColumn,
+    ChartSpline,
     CalendarRange,
     Building2,
     LayoutDashboard,
@@ -164,6 +165,12 @@ export function Layout({
                             title: 'Laporan',
                             Icon: ChartColumn,
                             show: w.canEdit || w.role === 'finance',
+                        },
+                        {
+                            path: 'insights',
+                            title: 'Asisten pemilik',
+                            Icon: ChartSpline,
+                            show: w.isOwner,
                         },
                     ].map(({ path, title, Icon, show }) => {
                         const href = root + '/' + path;

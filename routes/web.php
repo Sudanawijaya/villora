@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Catalog\BlockController;
+use App\Http\Controllers\Catalog\InsightController;
 use App\Http\Controllers\Catalog\KnowledgeController;
 use App\Http\Controllers\Catalog\OperationsController;
 use App\Http\Controllers\Catalog\PropertyController;
@@ -94,4 +95,9 @@ Route::middleware(['auth', ResolveTenant::class])->prefix('app/{tenant}/properti
     Route::get('/', 'index');
     Route::post('/', 'publish');
     Route::delete('/{document}', 'publish')->whereUuid('document');
+});
+
+Route::middleware(['auth', ResolveTenant::class])->group(function () {
+    Route::get('app/{tenant}/insights', [InsightController::class, 'index']);
+    Route::post('api/v1/sites/{tenant}/insights/messages', [InsightController::class, 'index'])->middleware('throttle:15,1');
 });

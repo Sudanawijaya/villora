@@ -2,9 +2,13 @@
 
 AI-Powered Villa Management System
 
-Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M5** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Concierge tamu tersedia di M5 sesuai [blueprint](docs/README.md).
+Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M6** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Concierge tamu tersedia di M5 sesuai [blueprint](docs/README.md).
 
 ![Situs tamu Villora](docs/images/stay.jpg)
+
+## M6 · Asisten pemilik
+
+[Panduan perbandingan laporan](docs/13-belajar-m6.md) · [Desktop](docs/images/insights.jpg) · [Ponsel](docs/images/insights-mobile.jpg)
 
 ## M5 · AI Concierge
 
@@ -113,7 +117,6 @@ Jika muncul error driver, periksa pdo_pgsql pada PHP CLI. Untuk kegagalan koneks
 Dari shell khusus Villora, jalankan `git pull --ff-only origin main`, `php artisan migrate`, `php artisan villora:demo-catalog` dan `npm run build` jika menggunakan aset statis. Perintah demo katalog menambah Aruna dan Sagara beserta akun contoh tanpa mengubah kata sandi owner M0. Catat kata sandi akun baru di terminal lokal; jangan unggah ke Git. Tidak perlu reset database, APP_KEY, XAMPP, atau instalasi PostgreSQL.
 
 - [Panduan memahami logika M1](docs/07-belajar-m1.md) — relasi database, alur request, aturan akses, dan latihan mandiri.
-- M4 berikutnya mencakup check-in/out, tugas operasional dan laporan.
 
 ## Aset dan atribusi
 

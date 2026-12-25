@@ -1,0 +1,244 @@
+.owner {
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+}
+.owner h2 {
+    font: 500 clamp(24px, 2.2vw, 34px)/1.25 var(--font-display);
+    letter-spacing: -0.03em;
+}
+.owner button {
+    cursor: pointer;
+}
+.owner button:disabled {
+    opacity: 0.55;
+}
+.i-filter,
+.i-line,
+.i-prompts,
+.i-unit {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+.i-filter {
+    align-items: end;
+    margin-bottom: 22px;
+}
+.i-filter label {
+    font-size: 12px;
+    flex: 1;
+    min-width: 155px;
+}
+.i-filter :is(input, select, button) {
+    display: block;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    min-height: 46px;
+    width: 100%;
+    margin-top: 6px;
+}
+.i-filter button {
+    background: var(--accent);
+    color: var(--surface);
+    width: auto;
+    padding-inline: 24px;
+}
+.i-ask,
+.i-panel {
+    padding: clamp(18px, 3vw, 36px);
+    border-radius: 16px;
+}
+.i-ask {
+    background: linear-gradient(117deg, #11382f, #215345);
+    color: #fffaf0;
+}
+.i-ask .i-line {
+    flex-wrap: nowrap;
+}
+.i-ask .i-line button {
+    border: 1px solid #ffffff60;
+    padding: 7px 12px;
+    border-radius: 6px;
+}
+.i-ask form {
+    display: flex;
+    align-items: center;
+    background: #fffef8;
+    border-radius: 9px;
+    padding: 7px;
+    margin: 20px 0 12px;
+    color: #163f34;
+}
+.i-ask form input {
+    min-width: 0;
+    flex: 1;
+    padding: 8px;
+    font-size: 16px;
+}
+.i-ask form button {
+    background: #194b3f;
+    color: white;
+    padding: 12px;
+    border-radius: 7px;
+}
+.i-prompts {
+    justify-content: start;
+    gap: 5px 20px;
+}
+.i-prompts button {
+    color: #f1dfbc;
+    padding: 7px 0;
+    font-size: 13px;
+}
+.i-prompts button:hover,
+.i-links a:hover {
+    text-decoration: underline;
+}
+.i-answer {
+    margin-top: 16px;
+    padding: 6px 0 6px 18px;
+    border-left: 2px solid #d8be89;
+}
+.i-answer p {
+    max-width: 80ch;
+    font-size: 16px;
+    margin: 6px 0;
+}
+.i-answer small {
+    color: #daebe2;
+}
+.i-links,
+.i-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 24px 0;
+}
+.i-links a {
+    font-weight: 600;
+}
+.i-links small,
+.i-tabs small {
+    color: var(--muted);
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    font-weight: 450;
+}
+.i-tabs {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.i-tabs button {
+    font-size: 12px;
+    padding: 16px 12px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+.i-tabs strong {
+    display: block;
+    font-size: clamp(14px, 1.3vw, 22px);
+    margin: 4px 0;
+}
+.i-tabs button[aria-pressed='true'] {
+    background: var(--soft);
+    box-shadow: inset 0 -3px var(--accent);
+}
+.i-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    margin-top: 18px;
+}
+.i-panel p {
+    color: var(--muted);
+    margin: 8px 0 16px;
+}
+.i-bars {
+    display: flex;
+    align-items: end;
+    height: 175px;
+    background: repeating-linear-gradient(
+        to top,
+        var(--line) 0 1px,
+        transparent 1px 25%
+    );
+}
+.i-bars > div {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    height: 100%;
+    flex: 1;
+    gap: 2%;
+    cursor: pointer;
+}
+.i-bars .active {
+    background: var(--soft);
+}
+.i-bars span,
+.i-line i {
+    background: var(--accent);
+    display: inline-block;
+    width: 38%;
+    max-width: 34px;
+    border-radius: 3px 3px 0 0;
+}
+.i-bars span + span,
+.i-line .old {
+    background: #c1a16b;
+}
+.i-panel input {
+    width: 100%;
+    accent-color: var(--accent);
+    margin: 12px 0;
+}
+.i-line i {
+    width: 10px;
+    height: 10px;
+    margin-right: 7px;
+}
+.i-unit {
+    border-top: 1px solid var(--line);
+    padding: 16px 0;
+}
+.i-unit strong {
+    flex: 1;
+}
+@media (max-width: 1060px) {
+    .i-tabs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .i-tabs button:last-child {
+        grid-column: span 2;
+    }
+    .i-filter label:first-child {
+        flex-basis: 100%;
+    }
+    .i-unit strong {
+        flex-basis: 100%;
+    }
+}
+@media (max-width: 540px) {
+    .i-filter label,
+    .i-filter button {
+        flex-basis: 100%;
+    }
+    .i-links {
+        grid-template-columns: 1fr;
+    }
+    .i-tabs small {
+        font-size: 11px;
+    }
+    .i-panel .i-line {
+        font-size: 12px;
+    }
+}

@@ -815,6 +815,22 @@ export default function Operations({
                     )}
                     {report && (
                         <>
+                            {w.isOwner && from < today && (
+                                <a
+                                    className="cat-button secondary mb-4"
+                                    href={
+                                        root +
+                                        '/insights?property=' +
+                                        p.id +
+                                        '&from=' +
+                                        from +
+                                        '&to=' +
+                                        (to > today ? today : to)
+                                    }
+                                >
+                                    Bandingkan malam yang sudah selesai →
+                                </a>
+                            )}
                             <div className="op-strip">
                                 <div>
                                     <small>Okupansi aktual</small>

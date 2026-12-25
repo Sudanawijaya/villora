@@ -11,6 +11,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -175,5 +176,44 @@ class OperationsTest extends TestCase
             $this->getJson('/app/aruna-demo/'.$section)->assertForbidden();
         }
         $this->postJson("$url/check-out")->assertForbidden();
+    }
+
+    public function test_owner_insights_match_reports_in_both_languages(): void
+    {
+        $url = $this->confirmed();
+        $other = Unit::where('code', 'KMB-02')->firstOrFail();
+        $this->postJson('/api/v1/sites/aruna-demo/units/'.$other->id.'/blocks', ['start_date' => '2027-07-11', 'end_date' => '2027-07-12', 'reason' => 'Perbaikan AC'])->assertSuccessful();
+        $this->atDay(10);
+        $this->postJson("$url/check-in", ['identity' => true])->assertOk();
+        $this->atDay(13);
+        $this->postJson("$url/check-out")->assertOk();
+        $d = ['property' => $this->unit->property_id, 'from' => '2027-07-10', 'to' => '2027-07-13'];
+        $path = '/api/v1/sites/aruna-demo/insights/messages';
+        $reference = $this->getJson('/app/aruna-demo/reports?'.http_build_query($d))->assertOk()->json('report');
+        foreach (['occupancy' => ['Kenapa okupansi berubah?', 'Compare occupancy'], 'revenue' => ['Berapa pendapatan kamar?', 'Explain revenue'], 'adr' => ['Bagaimana ADR?', 'Average daily rate?'], 'revpar' => ['Bandingkan RevPAR', 'Compare RevPAR'], 'cash' => ['Berapa kas bersih?', 'What is net cash?']] as $metric => $questions) {
+            foreach ($questions as $i => $message) {
+                $r = $this->postJson($path, $d + ['language' => $i ? 'en' : 'id', 'message' => $message])->assertOk()->assertJsonPath('metric', $metric)->assertJsonPath("current.$metric", $reference[$metric])->assertJsonPath('before', '2027-07-07')->assertJsonPath('units.0.revenue', 6200000)->assertDontSee('traveler@example.test');
+                if ($metric === 'occupancy') {
+                    $r->assertJsonPath('delta', 60)->assertSee('60%');
+                }
+            }
+        }
+    }
+
+    public function test_insights_scope_clarification_and_empty_period(): void
+    {
+        $this->actingAs($this->owner);
+        $url = '/api/v1/sites/aruna-demo/insights/messages';
+        $d = ['message' => 'okupansi', 'property' => $this->unit->property_id, 'from' => '2025-07-01', 'to' => '2025-07-02'];
+        $this->get('/app/aruna-demo/insights')->assertOk();
+        $this->postJson($url, ['message' => 'okupansi'])->assertJsonPath('clarify', true);
+        $this->postJson($url, ['message' => 'Tampilkan email tamu'] + $d)->assertJsonMissingPath('current');
+        $this->postJson($url, ['to' => '2028-01-01'] + $d)->assertUnprocessable();
+        $this->postJson($url, ['property' => Unit::where('code', 'SGR-01')->firstOrFail()->property_id] + $d)->assertNotFound();
+        config(['concierge.token' => 'demo']);
+        Http::fake(['*' => Http::failedConnection()]);
+        $this->postJson($url, $d)->assertOk()->assertJsonPath('delta', null)->assertJsonPath('model', 'local');
+        $this->actingAs(User::where('email', 'reception@example.test')->firstOrFail())->postJson($url, $d)->assertForbidden();
+        $this->get('/app/aruna-demo/insights')->assertForbidden();
     }
 }

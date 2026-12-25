@@ -52,6 +52,7 @@ class ConciergeController extends Controller
                 return $reply($en ? 'No published villas match these preferences.' : 'Belum ada vila yang sesuai dengan pilihan ini.');
             }
             $summary = PublicGuide::summary($options, $p, $en);
+
             return $reply($summary, ['source' => ['id' => 'catalog', 'title' => $p->name, 'text' => $summary]]);
         }
         if ($intent === 'search' && ! isset($state['dates']) && ! isset($state['guests']) && preg_match('/jam|kapan|pukul|biaya|hours|when|time|cost/iu', $d['message']) && Knowledge::search($p, $d['language'], $d['message'])) {
@@ -126,6 +127,7 @@ class ConciergeController extends Controller
             }
             if (! $sources) {
                 $kitchen = PublicGuide::options($catalog, $state)->whereHas('amenities', fn ($q) => $q->where('code', 'kitchen'))->orderBy('name')->first();
+
                 return $reply(PublicGuide::food($kitchen, $en, $query), ['source' => $kitchen ? [
                     'id' => 'catalog', 'title' => $p->name, 'text' => $kitchen->name.($en ? ' · Kitchen' : ' · Dapur'),
                 ] : null]);
