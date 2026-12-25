@@ -9,6 +9,7 @@ use App\Http\Controllers\Catalog\TeamController;
 use App\Http\Controllers\Catalog\UnitController;
 use App\Http\Controllers\Catalog\WorkspaceController;
 use App\Http\Controllers\ConciergeController;
+use App\Http\Controllers\DemoController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\StayController;
@@ -101,3 +102,8 @@ Route::middleware(['auth', ResolveTenant::class])->group(function () {
     Route::get('app/{tenant}/insights', [InsightController::class, 'index']);
     Route::post('api/v1/sites/{tenant}/insights/messages', [InsightController::class, 'index'])->middleware('throttle:15,1');
 });
+
+if (app()->environment('demo')) {
+    Route::get('/demo', [DemoController::class, 'show']);
+    Route::post('/demo/{action}', [DemoController::class, 'control'])->middleware('throttle:45,1,tour-control');
+}

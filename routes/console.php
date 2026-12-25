@@ -4,6 +4,7 @@ use App\Domain\Booking\Notifications;
 use App\Domain\Booking\Reservations;
 use App\Domain\Catalog\DemoCatalog;
 use App\Domain\Concierge\Knowledge;
+use App\Domain\Demo\Sandbox;
 use App\Domain\Operations\Visits;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
@@ -74,7 +75,9 @@ Artisan::command('villora:tick', function () {
     Notifications::deliver();
     $this->info('Notifikasi perlu ditinjau: '.DB::table('outbox')->whereNull('sent_at')->where('attempts', '>=', 5)->count());
 })->purpose('Lepas hold kedaluwarsa dan proses notifikasi');
-Schedule::command('villora:tick')->everyMinute()->withoutOverlapping(5);
+if (! app()->environment('demo')) {
+    Schedule::command('villora:tick')->everyMinute()->withoutOverlapping(5);
+}
 
 Artisan::command('villora:index-faq', function () {
     if (DB::table('pg_extension')->where('extname', 'vector')->exists() && ! Schema::hasColumn('concierge_chunks', 'features')) {
@@ -82,3 +85,20 @@ Artisan::command('villora:index-faq', function () {
     }
     DB::table('concierge_documents')->whereNull('archived_at')->orderBy('id')->each(fn ($doc) => Knowledge::index($doc));
 })->purpose('Indeks ulang FAQ publik per properti setelah perubahan model atau aktivasi pgvector');
+
+if (app()->environment('demo')) {
+    Artisan::command('villora:prune-tours', function () {
+        Sandbox::guard();
+        foreach (DB::table('pg_namespace')->where('nspname', 'like', 'tour%')->pluck('nspname') as $key) {
+            if (! Sandbox::valid($key) || (int) substr($key, 5, 10) > time() - 7200) {
+                continue;
+            }
+            DB::transaction(function () use ($key) {
+                DB::select('select pg_advisory_xact_lock(hashtext(?))', [$key]);
+                Sandbox::drop($key);
+            });
+            Sandbox::clearFiles($key);
+        }
+    });
+    Schedule::command('villora:prune-tours')->everyTenMinutes()->withoutOverlapping(10);
+}

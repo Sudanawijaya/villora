@@ -70,3 +70,18 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r ai/requirements.txt pytest==9.2.0
       - run: python -m pytest ai -q
+  tour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build isolated demo and test two visitors
+        run: |
+          export TOUR_KEY="base64:$(openssl rand -base64 32)"
+          export TOUR_TOKEN="$(openssl rand -hex 32)"
+          export TOUR_PASSWORD="$(openssl rand -hex 32)"
+          export TOUR_ADMIN="$(openssl rand -hex 32)"
+          trap 'docker compose -f compose.demo.yaml down' EXIT
+          docker compose -f compose.demo.yaml up --build -d --wait --wait-timeout 120
+          python3 scripts/test-demo.py
+          docker compose -f compose.demo.yaml exec -T scheduler php artisan villora:prune-tours

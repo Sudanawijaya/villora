@@ -10,7 +10,7 @@ final class Simulator
 {
     public static function start(object $r, string $method): array
     {
-        abort_unless(app()->environment('local', 'testing'), 403);
+        abort_unless(app()->environment('local', 'testing', 'demo'), 403);
         abort_unless($r->status === 'held', 409, 'Waktu pembayaran telah habis.');
         abort_if(DB::table('payments')->where('reservation_id', $r->id)->where('status', 'pending')->exists(), 409, 'Cek status pembayaran sebelumnya.');
         $id = (string) Str::uuid();
@@ -22,7 +22,7 @@ final class Simulator
 
     public static function actions(object $p): array
     {
-        if (! app()->environment('local', 'testing') || $p->status !== 'pending') {
+        if (! app()->environment('local', 'testing', 'demo') || $p->status !== 'pending') {
             return [];
         }
         $urls = [];

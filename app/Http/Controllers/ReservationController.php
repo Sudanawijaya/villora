@@ -157,7 +157,7 @@ class ReservationController extends Controller
 
     public function webhook(Request $request, string $payment)
     {
-        abort_unless(app()->environment('local', 'testing'), 403);
+        abort_unless(app()->environment('local', 'testing', 'demo'), 403);
         $p = DB::table('payments')->where('id', $payment)->firstOrFail();
         $this->guest($request, $p->reservation_id);
         $event = $request->query();

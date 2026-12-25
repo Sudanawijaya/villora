@@ -1,0 +1,69 @@
+name: villora-tour
+x-web: &web
+  build:
+    context: .
+    dockerfile: deploy/tour.Dockerfile
+    target: web
+  environment:
+    APP_NAME: Villora
+    APP_ENV: demo
+    APP_KEY: ${TOUR_KEY:?Set TOUR_KEY}
+    APP_DEBUG: "false"
+    APP_URL: http://127.0.0.1:8888
+    DB_CONNECTION: pgsql
+    DB_HOST: database
+    DB_DATABASE: villora_demo
+    DB_USERNAME: tour
+    DB_PASSWORD: ${TOUR_PASSWORD:?Set TOUR_PASSWORD}
+    SESSION_COOKIE: villora_tour
+    SESSION_DRIVER: file
+    CACHE_STORE: file
+    QUEUE_CONNECTION: sync
+    MAIL_MAILER: array
+    LOG_CHANNEL: stderr
+    CONCIERGE_URL: http://concierge:8015
+    CONCIERGE_TOKEN: ${TOUR_TOKEN:?Set TOUR_TOKEN}
+  volumes:
+    - media:/var/www/html/storage
+  depends_on:
+    database:
+      condition: service_healthy
+
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: villora_demo
+      POSTGRES_PASSWORD: ${TOUR_ADMIN:?Set TOUR_ADMIN}
+      TOUR_PASSWORD: ${TOUR_PASSWORD:?Set TOUR_PASSWORD}
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./deploy/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -d villora_demo -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  web:
+    <<: *web
+    ports: ["127.0.0.1:8888:80"]
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/demo') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  scheduler:
+    <<: *web
+    user: www-data
+    command: ["php", "artisan", "schedule:work"]
+  concierge:
+    build:
+      context: .
+      dockerfile: deploy/tour.Dockerfile
+      target: concierge
+    environment:
+      CONCIERGE_TOKEN: ${TOUR_TOKEN:?Set TOUR_TOKEN}
+      CONCIERGE_PROVIDER: simulator
+volumes:
+  media:
+  pg:

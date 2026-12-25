@@ -2,9 +2,15 @@
 
 AI-Powered Villa Management System
 
-Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M6** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Concierge tamu tersedia di M5 sesuai [blueprint](docs/README.md).
+Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M7** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Concierge tamu tersedia di M5 sesuai [blueprint](docs/README.md).
 
 ![Situs tamu Villora](docs/images/stay.jpg)
+
+## M7 · Tur interaktif
+
+Buka Docker Desktop lalu jalankan `start-demo.cmd` untuk mencoba empat peran di [ruang demo](http://127.0.0.1:8888/demo). [Panduan, arsitektur dan latihan](docs/14-belajar-m7.md) · [Ponsel](docs/images/tour-mobile.jpg)
+
+![Tur Taman Ubud](docs/images/tour.jpg)
 
 ## M6 · Asisten pemilik
 

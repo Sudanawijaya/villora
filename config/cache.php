@@ -49,7 +49,7 @@ return [
 
         'file' => [
             'driver' => 'file',
-            'path' => storage_path('framework/cache/data'),
+            'path' => storage_path(env('APP_ENV') === 'demo' ? 'framework/cache/tour' : 'framework/cache/data'),
             'lock_path' => storage_path('framework/cache/locks'),
         ],
 

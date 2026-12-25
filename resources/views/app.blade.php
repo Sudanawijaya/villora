@@ -9,6 +9,9 @@
         @inertiaHead
     </head>
     <body>
+        @if(app()->environment("demo"))
+        <a href="/demo" style="display:block;text-align:center;padding:9px;background:#153d35;color:#fff9ed;font:14px system-ui">← Tur Villora · {{ session("day") }} Juli · Ganti peran</a>
+        @endif
         @inertia
     </body>
 </html>
