@@ -18,3 +18,5 @@ public/storage
 !routes/**
 !ai/main.py
 !ai/requirements.txt
+
+!ai/check_gemini.py

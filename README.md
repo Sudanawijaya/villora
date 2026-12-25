@@ -2,9 +2,13 @@
 
 AI-Powered Villa Management System
 
-Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M7** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Concierge tamu tersedia di M5 sesuai [blueprint](docs/README.md).
+Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M8** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Concierge tamu tersedia di M5 sesuai [blueprint](docs/README.md).
 
 ![Situs tamu Villora](docs/images/stay.jpg)
+
+## M8 · Gemini API
+
+Aktifkan Gemini untuk Concierge dan Asisten Pemilik dengan `start-demo.cmd -Gemini` atau `start-villora.cmd -Gemini`. Simulator tetap menjadi mode demo standar. [Panduan aktivasi dan cara kerja](docs/15-belajar-m8.md)
 
 ## M7 · Tur interaktif
 

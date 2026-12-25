@@ -1,3 +1,4 @@
+import AnswerOrigin from '../catalog/AnswerOrigin';
 import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 import { ArrowUpRight, ArrowUp } from 'lucide-react';
@@ -81,6 +82,8 @@ export default function Insights(props: Props) {
         [q, type] = useState(''),
         [answer, setAnswer] = useState(''),
         [mode, setMode] = useState(''),
+        [version, setVersion] = useState<string | null>(null),
+        [fallback, setFallback] = useState<string | null>(null),
         [busy, setBusy] = useState(false),
         [error, warn] = useState('');
     if (!p)
@@ -99,6 +102,8 @@ export default function Insights(props: Props) {
         setBusy(true);
         setAnswer('');
         setMode('');
+        setVersion(null);
+        setFallback(null);
         type(message);
         try {
             const res = await fetch(
@@ -131,6 +136,8 @@ export default function Insights(props: Props) {
                 setData(result);
                 select(result.metric);
                 setMode(result.model);
+                setVersion(result.model_version ?? null);
+                setFallback(result.fallback ?? null);
             }
             setAnswer(result.answer);
         } catch {
@@ -283,11 +290,12 @@ export default function Insights(props: Props) {
                                   <div className="i-answer">
                                       {mode && (
                                           <small>
-                                              {mode === 'local'
-                                                  ? 'Laravel'
-                                                  : mode === 'simulator'
-                                                    ? 'Simulator'
-                                                    : 'Gemini'}{' '}
+                                              <AnswerOrigin
+                                                  model={mode}
+                                                  version={version}
+                                                  fallback={fallback}
+                                                  en={en}
+                                              />{' '}
                                               · {date(from)} – {date(to)} (
                                               {t(
                                                   'akhir eksklusif',

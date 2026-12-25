@@ -1,6 +1,7 @@
 # Tur Taman Ubud
 
 [Desktop](images/tour.jpg) · [Ponsel](images/tour-mobile.jpg) · [Blueprint](06-delivery.md)
+Untuk menggunakan Gemini asli dalam tur, baca [panduan M8](15-belajar-m8.md).
 
 ## Mulai di Windows
 

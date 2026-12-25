@@ -8,6 +8,7 @@ import {
     RotateCcw,
 } from 'lucide-react';
 import { money } from './ui';
+import AnswerOrigin from './AnswerOrigin';
 import type { Night } from './Guest';
 import '../../css/concierge.css';
 type Place = { id: string; name: string };
@@ -15,6 +16,8 @@ type Reply = {
     message: string;
     source: { title: string; text: string } | null;
     model: string;
+    model_version?: string | null;
+    fallback?: string | null;
     checked?: string;
     dates?: string[];
     units: {
@@ -194,15 +197,12 @@ export default function Concierge({
                                 <div className="desk-said">{q}</div>
                                 <div className="desk-answer">
                                     <small>
-                                        Villora ·{' '}
-                                        {r.model === 'local'
-                                            ? t(
-                                                  'Katalog lokal',
-                                                  'Local catalogue',
-                                              )
-                                            : r.model === 'simulator'
-                                              ? t('Simulasi', 'Simulator')
-                                              : 'Gemini'}
+                                        <AnswerOrigin
+                                            model={r.model}
+                                            version={r.model_version}
+                                            fallback={r.fallback}
+                                            en={en}
+                                        />
                                     </small>
                                     <p>{r.message}</p>
                                     {r.dates?.length === 2 && (

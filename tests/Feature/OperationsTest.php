@@ -200,6 +200,20 @@ class OperationsTest extends TestCase
         }
     }
 
+    public function test_owner_gemini_selection_only_uses_report_aggregates(): void
+    {
+        $this->actingAs($this->owner);
+        config(['concierge.token' => 'demo']);
+        Http::fake(function ($request) {
+            $source = $request->data()['sources'][1];
+
+            return Http::response(['source_id' => $source['id'], 'excerpt' => $source['text'], 'model' => 'gemini', 'model_version' => 'gemini-3.5-flash-lite']);
+        });
+        $d = ['property' => $this->unit->property_id, 'from' => '2027-06-28', 'to' => '2027-07-01', 'message' => 'Kenapa okupansi berubah?'];
+        $this->postJson('/api/v1/sites/aruna-demo/insights/messages', $d)->assertOk()->assertJsonPath('model', 'gemini')->assertJsonPath('model_version', 'gemini-3.5-flash-lite')->assertJsonPath('fallback', null)->assertJsonPath('source_ids.0', 'report-occupancy-1');
+        Http::assertSent(fn ($request) => $request->data()['intent'] === 'owner_report' && ! str_contains($request->body(), $this->unit->property_id) && ! str_contains($request->body(), 'Kenapa okupansi berubah?') && ! str_contains($request->body(), $this->owner->email));
+    }
+
     public function test_insights_scope_clarification_and_empty_period(): void
     {
         $this->actingAs($this->owner);

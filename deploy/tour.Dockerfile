@@ -10,7 +10,7 @@ FROM python:3.12-slim AS concierge
 WORKDIR /service
 COPY ai/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY ai/main.py .
+COPY ai/main.py ai/check_gemini.py .
 USER 65534
 CMD ["python","-m","uvicorn","main:app","--host","0.0.0.0","--port","8015"]
 

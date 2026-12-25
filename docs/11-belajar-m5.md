@@ -1,6 +1,7 @@
 # M5 · Villora Concierge
 
 [Indeks](README.md) · [Tampilan desktop](images/concierge.jpg) · [Tampilan ponsel](images/concierge-mobile.jpg)
+Untuk aktivasi Gemini melalui launcher M8, baca [panduan M8](15-belajar-m8.md).
 
 Buka situs tamu dan pilih **Villora Concierge** di bawah pencarian atau di halaman detail vila. Panel membuka ruang di dalam halaman sehingga tombol reservasi tetap bisa dijangkau.
 

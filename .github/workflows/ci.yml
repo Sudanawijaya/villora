@@ -84,4 +84,6 @@ jobs:
           trap 'docker compose -f compose.demo.yaml down' EXIT
           docker compose -f compose.demo.yaml up --build -d --wait --wait-timeout 120
           python3 scripts/test-demo.py
+          docker compose -f compose.demo.yaml exec -T concierge python -c 'from main import health; assert health()["provider"] == "simulator"'
+          if docker compose -f compose.demo.yaml exec -T -e CONCIERGE_PROVIDER=gemini concierge python check_gemini.py; then exit 1; fi
           docker compose -f compose.demo.yaml exec -T scheduler php artisan villora:prune-tours

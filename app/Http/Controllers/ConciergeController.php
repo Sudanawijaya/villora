@@ -153,6 +153,6 @@ class ConciergeController extends Controller
             $message .= $en ? '. Please confirm exceptions with the property team.' : '. Untuk waktu lain, mohon konfirmasi dengan pengelola.';
         }
 
-        return $reply($message, ['source' => $result['source'], 'model' => $result['model']]);
+        return $reply($message, ['source' => $result['source'], 'model' => $result['model'], 'model_version' => $result['model_version'], 'fallback' => $result['fallback']]);
     }
 }

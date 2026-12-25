@@ -63,7 +63,9 @@ services:
       target: concierge
     environment:
       CONCIERGE_TOKEN: ${TOUR_TOKEN:?Set TOUR_TOKEN}
-      CONCIERGE_PROVIDER: simulator
+      CONCIERGE_PROVIDER: ${CONCIERGE_PROVIDER:-simulator}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
 volumes:
   media:
   pg:

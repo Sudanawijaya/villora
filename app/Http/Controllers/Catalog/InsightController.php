@@ -122,6 +122,6 @@ SQL, [$from, $from, $from, $from, $before, $to, $p->tenant_id, $p->id]);
             }
         }
 
-        return ['answer' => $headline.$detail, 'delta' => $delta, 'model' => $selection['model'], 'source_ids' => [$selection['source']['id']], 'clarify' => false];
+        return ['answer' => $headline.$detail, 'delta' => $delta, 'model' => $selection['model'], 'model_version' => $selection['model_version'], 'fallback' => $selection['fallback'], 'source_ids' => [$selection['source']['id']], 'clarify' => false];
     }
 }

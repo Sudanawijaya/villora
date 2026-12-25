@@ -1,4 +1,5 @@
 # Local development only. No administrator rights or global PATH changes.
+param([switch]$Gemini, [string]$Model)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $root
@@ -61,6 +62,12 @@ try {
     $env:CONCIERGE_TOKEN = [guid]::NewGuid().ToString('N')
     if ((Test-Path -LiteralPath $python) -and !(Get-VilloraListener 8015)) {
         try {
+            if ($Gemini) {
+                . "$PSScriptRoot\gemini.ps1"
+                Enable-VilloraGemini $Model
+                & $python "$root\ai\check_gemini.py"
+                if ($LASTEXITCODE) { Write-Warning 'Gemini belum terverifikasi. Gunakan sumber lokal jika AI gagal.' }
+            }
             # A Windows venv redirector can have a different PID from its listener.
             $interpreter = & $python -I -c 'import sys; print(sys._base_executable)'
             if ($LASTEXITCODE -or !(Test-Path -LiteralPath $interpreter)) { throw 'Python belum siap.' }
@@ -76,7 +83,7 @@ try {
         $env:CONCIERGE_TOKEN = ''
         Write-Host 'Concierge lokal aktif. Untuk FastAPI periksa ai\.venv dan port 8015.'
     }
-    Remove-Item Env:GEMINI_API_KEY -ErrorAction SilentlyContinue
+    Remove-Item Env:GEMINI_API_KEY, Env:GEMINI_MODEL, Env:CONCIERGE_PROVIDER -ErrorAction SilentlyContinue
     $web = Start-Process -FilePath $php -ArgumentList ('-S 127.0.0.1:8000 "' + $router + '"') -WorkingDirectory "$root\public" -WindowStyle Hidden -RedirectStandardOutput "$homeDir\web.out" -RedirectStandardError "$homeDir\web.err" -PassThru
     $running += $web
     Remove-Item Env:CONCIERGE_TOKEN -ErrorAction SilentlyContinue
@@ -93,6 +100,7 @@ try {
     }
     throw 'Salah satu server berhenti.'
 } finally {
+    Remove-Item Env:GEMINI_API_KEY, Env:GEMINI_MODEL, Env:CONCIERGE_PROVIDER -ErrorAction SilentlyContinue
     foreach ($process in $running) {
         if (!$process.HasExited) { $process.Kill(); $process.WaitForExit() }
     }

@@ -117,7 +117,7 @@ class ConciergeTest extends TestCase
         $this->ask('Airport transfer?', ['language' => 'en'])->assertJsonPath('source', null);
         config(['concierge.token' => 'demo']);
         Http::fake(fn () => Http::response(['source_id' => 'other', 'excerpt' => 'fake', 'model' => 'gemini']));
-        $this->ask('Antar jemput bandara? email saya abc@example.test')->assertJsonPath('model', 'local')->assertDontSee('fake');
+        $this->ask('Antar jemput bandara? email saya abc@example.test')->assertJsonPath('model', 'local')->assertJsonPath('fallback', 'invalid_source')->assertDontSee('fake');
         Http::assertSent(fn ($request) => ! str_contains($request->body(), 'abc@example.test'));
         $id = DB::table('concierge_documents')->where('version', 2)->value('id');
         $this->delete('/app/aruna-demo/properties/'.$this->unit->property_id.'/knowledge/'.$id)->assertRedirect();
@@ -128,8 +128,24 @@ class ConciergeTest extends TestCase
     {
         config(['concierge.token' => 'demo']);
         Http::fake(['*' => Http::failedConnection()]);
-        $this->ask('check-out')->assertOk()->assertJsonPath('model', 'local')->assertSee('11:00');
+        $this->ask('check-out')->assertOk()->assertJsonPath('model', 'local')->assertJsonPath('fallback', 'service')->assertSee('11:00');
         $this->postJson('/api/v1/quotes', ['slug' => 'aruna-demo', 'unit_id' => $this->unit->id, 'guests' => 4, 'check_in' => '2027-07-10', 'check_out' => '2027-07-13'])->assertCreated()->assertJsonPath('total_idr', 6200000);
+    }
+
+    public function test_gemini_provenance_and_quota_fallback(): void
+    {
+        config(['concierge.token' => 'demo']);
+        Http::fake(function ($request) {
+            if ($request->data()['intent'] === 'departure') {
+                return Http::response(['detail' => ['code' => 'quota', 'secret' => 'private-provider-output']], 503);
+            }
+            $source = $request->data()['sources'][0];
+
+            return Http::response(['source_id' => $source['id'], 'excerpt' => $source['text'], 'model' => 'gemini', 'model_version' => 'gemini-3.5-flash-lite', 'tokens' => 65]);
+        });
+        $this->ask('Kapan check-in? email saya abc@example.test')->assertOk()->assertJsonPath('model', 'gemini')->assertJsonPath('model_version', 'gemini-3.5-flash-lite')->assertJsonPath('fallback', null)->assertSee('14:00');
+        Http::assertSent(fn ($request) => ! str_contains($request->body(), 'abc@example.test') && $request->data()['intent'] === 'arrival');
+        $this->ask('Kapan check-out?')->assertOk()->assertJsonPath('model', 'local')->assertJsonPath('model_version', null)->assertJsonPath('fallback', 'quota')->assertSee('11:00')->assertDontSee('private-provider-output');
     }
 
     public function test_bilingual_guest_regression_set(): void
