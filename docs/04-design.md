@@ -17,6 +17,10 @@ Pertahankan pilihan properti dan periode ketika berpindah halaman dalam bisnis y
 
 ## Arahan visual
 
+Di situs tamu, tombol Pesanan saya menuju riwayat milik tamu pada situs operator. Staf membuka `/login` atau `/dashboard` secara langsung. Halaman publik tidak menampilkan tautan portal staf.
+
+Beranda memakai foto katalog tiap unit untuk galeri. Alamat dan waktu kedatangan mengikuti properti dari hasil pencarian saat ini. Tautan nama properti mempertahankan tanggal, jumlah tamu, fasilitas, dan anggaran. Tautan peta membuka Google Maps hanya saat dipilih. Foto latar memakai kembali aset proyek `public/images/stay.webp`.
+
 Website tamu menggunakan foto vila yang nyata, ruang kosong lebar dan judul Playfair Display. Dashboard memakai Plus Jakarta Sans, angka tabular dan latar tenang agar tanggal, harga, serta status terbaca cepat. Pakai foto milik sendiri atau berlisensi dan catat asal aset.
 
 | Token | Terang | Gelap | Penggunaan |

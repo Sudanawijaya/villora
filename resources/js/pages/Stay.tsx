@@ -1,6 +1,7 @@
 import Concierge from '../catalog/Concierge';
 import { Head } from '@inertiajs/react';
-import { ArrowUpRight, Search, SlidersHorizontal, MapPin } from 'lucide-react';
+import { ArrowUpRight, Search, SlidersHorizontal, MapPin, CalendarDays, ReceiptText, MessagesSquare } from 'lucide-react';
+import { Gallery, Locations } from '../catalog/Explore';
 import {
     Frame,
     Dates,
@@ -39,12 +40,13 @@ export default function Stay({
             <Head title={site.name} />
             <section className="hero">
                 <div className="wrap">
-                    <p className="eyebrow">{site.name} &nbsp; / &nbsp; Bali</p>
+                    <p className="eyebrow">{site.name}</p>
                     <h1>
                         {en ? 'A moment' : 'Waktu untuk'}
                         <br />
                         <em>{en ? 'to slow down.' : 'menepi.'}</em>
                     </h1>
+                    <p className="hero-copy">{t('Pilih vila, periksa harga, dan pesan langsung untuk tanggal pilihan Anda.')}</p>
                 </div>
             </section>
             <main className="wrap">
@@ -94,7 +96,7 @@ export default function Stay({
                         <button
                             className="outline"
                             onClick={() =>
-                                document.querySelector('dialog')?.showModal()
+                                document.querySelector<HTMLDialogElement>('#villa-filters')?.showModal()
                             }
                         >
                             <SlidersHorizontal size={16} />
@@ -102,7 +104,7 @@ export default function Stay({
                             {f.amenities.length || f.budget ? ' •' : ''}
                         </button>
                     </div>
-                    <dialog>
+                    <dialog id="villa-filters">
                         <form action={root + '/search#collection'}>
                             <div className="row">
                                 <h2>{t('Filter')}</h2>
@@ -184,39 +186,33 @@ export default function Stay({
                     </dialog>
                     <div className="villas">
                         {units.map((u) => (
-                            <a
-                                key={u.id}
-                                href={root + '/units/' + u.id + query(f)}
-                            >
-                                {u.photos.length ? (
-                                    <img
-                                        src={u.photos[0].url}
-                                        alt={u.photos[0].alt}
-                                    />
-                                ) : (
-                                    <div className="blank">
-                                        {t('Foto belum tersedia')}
+                            <article key={u.id}>
+                                <Gallery unit={u} t={t} />
+                                <a
+                                    href={root + '/units/' + u.id + query(f)}
+                                >
+                                    <div className="row">
+                                        <small>
+                                            {u.property.name} · {u.max_guests}{' '}
+                                            {t('tamu')}
+                                        </small>
+                                        <ArrowUpRight size={22} />
                                     </div>
-                                )}
-                                <div className="row">
+                                    <h3>{u.name}</h3>
+                                    {u.description && <p className="villa-story">{u.description}</p>}
+                                    <p>{u.amenities.map(t).join(' · ')}</p>
+                                    <strong>
+                                        {money(u.total_idr ?? u.base_rate_idr)}
+                                    </strong>{' '}
                                     <small>
-                                        {u.property.name} · {u.max_guests}{' '}
-                                        {t('tamu')}
+                                        /{' '}
+                                        {dated
+                                            ? u.nights?.length + ' ' + t('malam')
+                                            : t('per malam')}
                                     </small>
-                                    <ArrowUpRight size={22} />
-                                </div>
-                                <h3>{u.name}</h3>
-                                <p>{u.amenities.map(t).join(' · ')}</p>
-                                <strong>
-                                    {money(u.total_idr ?? u.base_rate_idr)}
-                                </strong>{' '}
-                                <small>
-                                    /{' '}
-                                    {dated
-                                        ? u.nights?.length + ' ' + t('malam')
-                                        : t('per malam')}
-                                </small>
-                            </a>
+                                    <span className="explore-link">{t('Jelajahi vila')} <ArrowUpRight size={16}/></span>
+                                </a>
+                            </article>
                         ))}
                     </div>
                     {!units.length && (
@@ -229,6 +225,20 @@ export default function Stay({
                         </div>
                     )}
                 </section>
+                <section className="guest-benefits">
+                    {([
+                        [CalendarDays, 'Kalender vila', 'Periksa tanggal yang masih tersedia di halaman vila.'],
+                        [ReceiptText, 'Harga per malam', 'Lihat rincian biaya untuk setiap malam sebelum memesan.'],
+                        [MessagesSquare, 'Villora Concierge', 'Tanyakan fasilitas, jam masuk, atau kebijakan vila.'],
+                    ] as const).map(([Icon, title, text]) => (
+                        <div key={title}>
+                            <Icon size={28} strokeWidth={1.4} />
+                            <h3>{t(title)}</h3>
+                            <p>{t(text)}</p>
+                        </div>
+                    ))}
+                </section>
+                <Locations units={units} properties={properties} filters={f} root={root} t={t} />
             </main>
         </Frame>
     );

@@ -53,6 +53,33 @@ class ConciergeTest extends TestCase
         return $this->post('/app/aruna-demo/properties/'.$this->unit->property_id.'/knowledge', $extra + ['language' => 'id', 'title' => 'Antar jemput bandara', 'body' => $body]);
     }
 
+    public function test_overview_and_food_preserve_filters_without_inventing_permission(): void
+    {
+        $this->withCredentials();
+        $this->ask('Private pool 4 orang')->assertOk();
+        $this->withCookie(config('session.cookie'), session()->getId());
+        $this->ask('apa saja informasi yang ada pada villa ini?')->assertJsonPath('intent', 'overview')
+            ->assertSee('Teratai Pool Villa')->assertSee('4 tamu')->assertSee('dapur')->assertSee('14:00')->assertDontSee('Kamboja');
+        $this->ask('ika saya bawa makanan dari luar bisa?')->assertSee('memiliki dapur')->assertSee('mohon konfirmasi');
+        $this->ask('10 sampai 13 Juli 2027 berapa?')->assertJsonPath('units.0.total_idr', 6200000);
+        $this->ask('Tell me about this villa', ['language' => 'en'])->assertSee('private pool')->assertSee('kitchen');
+        $this->ask('Can I bring outside food?', ['language' => 'en'])->assertSee('check with the host');
+        $other = Unit::where('code', 'SGR-01')->firstOrFail();
+        $this->ask('Fasilitas?', ['unit' => $other->id])->assertNotFound();
+        $this->ask('Fasilitas?', ['property' => $other->property_id])->assertNotFound();
+    }
+
+    public function test_outside_food_prefers_public_faq_and_never_uses_another_units_kitchen(): void
+    {
+        $second = Unit::where('code', 'KMB-02')->firstOrFail();
+        $second->update(['published_at' => now()]);
+        $this->ask('Bawa makanan sendiri?', ['unit' => $second->id])->assertDontSee('dapur')->assertDontSee('Teratai');
+        $this->actingAs($this->owner);
+        $this->publish('Wajib menggunakan wadah tertutup.', ['title' => 'Makanan dari luar'])->assertRedirect();
+        $this->ask('Boleh membawa makanan dari luar?')->assertJsonPath('message', 'Wajib menggunakan wadah tertutup.');
+        $this->ask('Boleh bawa minuman dari luar?')->assertDontSee('wadah tertutup')->assertSee('mohon konfirmasi');
+    }
+
     public function test_conversation_uses_live_inventory_and_does_not_book(): void
     {
         $this->withCredentials();

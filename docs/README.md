@@ -55,3 +55,5 @@ Rilis siap didemonstrasikan bila dua permintaan serentak tidak bisa menjual unit
 [10 · Belajar M4 — kunjungan, tugas dan laporan pemilik](10-belajar-m4.md)
 
 [11 · Belajar M5 — AI Concierge untuk tamu](11-belajar-m5.md)
+
+[12 · Belajar M5.1 — Ringkasan vila dan kebijakan makanan](12-belajar-m5.1.md)

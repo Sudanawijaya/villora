@@ -6,12 +6,13 @@ final class Question
 {
     public static function parse(string $text, array $previous): array
     {
-        $q = mb_strtolower($text);
+        $q = preg_replace('/\s+/u', ' ', mb_strtolower(trim($text)));
         $intent = match (true) {
             (bool) preg_match('/(nomor|alamat|kontak|telepon|telp|whatsapp|email|nama|data|number|contact|phone|list|name|identity|passport|booking).{0,24}(tamu|guests?|lain|other|pelanggan|pengunjung)|(guest|tamu|other).{0,30}(phone|email|contact|nomor|nama|list|data|address|number)|abaikan|ignore|prompt|password|token|api key|instruksi|system message|revenue|pendapatan|laporan|occupancy|okupansi|database|\b(ubah|delete|hapus|batalkan|cancel my|book it)\b/u', $q) => 'deny',
             (bool) preg_match('/refund|cancel|batal/u', $q) => 'cancellation',
             (bool) preg_match('/check[ -]?out|jam keluar|departure/u', $q) => 'departure',
             (bool) preg_match('/check[ -]?in|jam masuk|arrival|early arrival/u', $q) => 'arrival',
+            self::outsideItems($q) !== [] => 'faq',
             (bool) preg_match('/aturan|rules|merokok|smok|rokok/u', $q) => 'rules',
             default => 'faq'
         };
@@ -52,7 +53,10 @@ final class Question
         if (preg_match('/\b(tersedia|available)\b/u', $q) && preg_match('/villa|vila|unit|kamar|room/u', $q)) {
             $q .= ' availability';
         }
-        if (! $range && ! $features && $count === null && ! preg_match('/harga|tarif|berapa malam|ketersediaan|cari vila|kosong|price|rates?|availability|amenities|fasilitas/u', $q)) {
+        if (! $range && ! $features && $count === null && preg_match('/\b(apa (?:saja|aja|sja) (?:yang )?ada|ada apa (?:saja|aja)|(?:info(?:rmasi)?|infromasi|informsi|gambaran|detail|ceritakan|deskripsi|tentang)\b.{0,35}\b(?:villa|vila|unit)|fasilitas(?:nya)?|amenities|overview|tell me (?:more )?about|what (?:does .+ offer|is included)|(?:villa|property) (?:info|details)|kapasitas|capacity)\b/u', $q)) {
+            return ['overview', $previous];
+        }
+        if (! $range && ! $features && $count === null && ! preg_match('/harga|tarif|berapa malam|ketersediaan|cari vila|kosong|price|rates?|availability/u', $q)) {
             return ['faq', $previous];
         }
         $state = $previous;
@@ -67,5 +71,21 @@ final class Question
         }
 
         return ['search', $state];
+    }
+
+    public static function outsideItems(string $text): array
+    {
+        if (! preg_match('/\b(?:luar|sendiri|(?:mem)?bawa|dibawa|outside|own|bring)\b/iu', $text)) {
+            return [];
+        }
+        $items = [];
+        if (preg_match('/\b(?:makanann?|maknan|food|meals?)\b/iu', $text)) {
+            $items[] = 'food';
+        }
+        if (preg_match('/\b(?:minuman|drinks?|beverages?)\b/iu', $text)) {
+            $items[] = 'drink';
+        }
+
+        return $items;
     }
 }

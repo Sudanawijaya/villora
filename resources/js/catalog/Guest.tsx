@@ -92,9 +92,6 @@ export function Frame({
                         Villora
                     </a>
                     <div className="middle">
-                        <a href={url(site) + '/bookings'}>
-                            {g.en ? 'My stays' : 'Pesanan saya'}
-                        </a>
                         <a
                             href={
                                 home ? '#collection' : url(site) + '#collection'
@@ -102,6 +99,7 @@ export function Frame({
                         >
                             {t('Koleksi vila')}
                         </a>
+                        <a href={(home ? '' : url(site)) + '#visit'}>{t('Lokasi')}</a>
                         <a href="#guide">{t('Panduan')}</a>
                     </div>
                     <div className="tools">
@@ -112,34 +110,50 @@ export function Frame({
                         <button onClick={g.theme} aria-label={t('Ganti tema')}>
                             {g.dark ? <Sun size={18} /> : <Moon size={18} />}
                         </button>
-                        <a href="/dashboard">
-                            {t('Portal staf')} <ArrowUpRight size={15} />
+                        <a href={url(site) + '/bookings'}>
+                            {t('Pesanan saya')} <ArrowUpRight size={15} />
                         </a>
                     </div>
                 </nav>
             </header>
             {children}
             <footer className="wrap" id="guide">
-                <h2>{t('Panduan menginap')}</h2>
-                {[
-                    [
-                        'Kapan saya bisa check-in?',
-                        'Jam check-in dan check-out tertera di halaman setiap vila, sesuai waktu setempat.',
-                    ],
-                    [
-                        'Bagaimana harga dihitung?',
-                        'Harga mengikuti tarif tiap malam. Tanggal check-out tidak dikenakan biaya.',
-                    ],
-                    [
-                        'Apakah tanggal sudah dipesan?',
-                        'Penawaran berlaku lima menit. Kalender tetap terbuka untuk tamu lain.',
-                    ],
-                ].map(([q, a]) => (
-                    <details key={q}>
-                        <summary>{t(q)}</summary>
-                        <p>{t(a)}</p>
-                    </details>
-                ))}
+                <div className="guide-layout">
+                    <h2>{t('Panduan menginap')}</h2>
+                    <div>
+                        {[
+                            [
+                                'Kapan saya bisa check-in?',
+                                'Jam check-in dan check-out tertera di halaman setiap vila, sesuai waktu setempat.',
+                            ],
+                            [
+                                'Bagaimana harga dihitung?',
+                                'Harga mengikuti tarif tiap malam. Tanggal check-out tidak dikenakan biaya.',
+                            ],
+                            [
+                                'Di mana saya bisa melihat fasilitas vila?',
+                                'Pilih vila di koleksi untuk melihat fasilitas, foto, dan aturan menginap.',
+                            ],
+                            [
+                                'Bagaimana cara melihat pesanan saya?',
+                                'Buka Pesanan saya dari menu di bagian atas halaman.',
+                            ],
+                            [
+                                'Apakah tanggal sudah dipesan?',
+                                'Penawaran berlaku lima menit. Kalender tetap terbuka untuk tamu lain.',
+                            ],
+                        ].map(([q, a]) => (
+                            <details key={q}>
+                                <summary>{t(q)}</summary>
+                                <p>{t(a)}</p>
+                            </details>
+                        ))}
+                    </div>
+                </div>
+                {home && <div className="stay-invite">
+                    <h2>{t('Kapan Anda ingin datang?')}</h2>
+                    <a className="primary" href="#find">{t('Pilih tanggal menginap')} <ArrowUpRight size={18}/></a>
+                </div>}
                 <div className="foot">
                     <a className="word" href={url(site)}>
                         Villora
@@ -148,7 +162,7 @@ export function Frame({
                     <a href={url(site) + '/bookings'}>
                         {g.en ? 'My stays' : 'Pesanan saya'}
                     </a>
-                    <a href="/dashboard">{t('Portal staf')} ↗</a>
+                    <a href={(home ? '' : url(site)) + '#collection'}>{t('Koleksi vila')} ↗</a>
                 </div>
             </footer>
         </div>

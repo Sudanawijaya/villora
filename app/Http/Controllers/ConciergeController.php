@@ -6,6 +6,7 @@ use App\Domain\Booking\Reservations;
 use App\Domain\Booking\Stay;
 use App\Domain\Concierge\Answer;
 use App\Domain\Concierge\Knowledge;
+use App\Domain\Concierge\PublicGuide;
 use App\Domain\Concierge\Question;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
@@ -45,6 +46,14 @@ class ConciergeController extends Controller
         if ($intent === 'invalid_count') {
             return $reply($en ? 'Choose 1–50 guests.' : 'Masukkan 1–50 tamu.');
         }
+        if ($intent === 'overview') {
+            $options = PublicGuide::options($catalog, $state)->orderBy('name')->limit(5)->get();
+            if ($options->isEmpty()) {
+                return $reply($en ? 'No published villas match these preferences.' : 'Belum ada vila yang sesuai dengan pilihan ini.');
+            }
+            $summary = PublicGuide::summary($options, $p, $en);
+            return $reply($summary, ['source' => ['id' => 'catalog', 'title' => $p->name, 'text' => $summary]]);
+        }
         if ($intent === 'search' && ! isset($state['dates']) && ! isset($state['guests']) && preg_match('/jam|kapan|pukul|biaya|hours|when|time|cost/iu', $d['message']) && Knowledge::search($p, $d['language'], $d['message'])) {
             $intent = 'faq';
         }
@@ -70,10 +79,7 @@ class ConciergeController extends Controller
             if ($intent === 'invalid_dates') {
                 return $reply($en ? 'Send two valid dates (YYYY-MM-DD), up to 30 nights, starting today or later.' : 'Kirim dua tanggal valid (YYYY-MM-DD), mulai hari ini atau setelahnya, maksimal 30 malam.');
             }
-            $catalog->where('max_guests', '>=', $guests ?? 1);
-            foreach ($state['features'] ?? [] as $feature) {
-                $catalog->whereHas('amenities', fn ($q) => $q->where('code', $feature));
-            }
+            $catalog = PublicGuide::options($catalog, $state);
             $complete = $guests && $range;
             if ($complete) {
                 foreach (DB::table('reservations')->where('tenant_id', $site->id)->where('property_id', $p->id)->where('status', 'held')->where('expires_at', '<=', now())->distinct()->pluck('unit_id') as $id) {
@@ -104,7 +110,27 @@ class ConciergeController extends Controller
             return $reply($message, ['units' => $units, 'checked' => now($p->timezone)->format('d M Y · H:i').' '.$p->timezone, 'dates' => $range, 'source' => ['id' => 'catalog', 'title' => $en ? 'Live catalogue' : 'Katalog langsung', 'text' => $p->name]]);
         }
         $policy = $p->policyVersions()->where('tenant_id', $site->id)->where('effective_at', '<=', now())->orderByDesc('version')->first();
-        $sources = Knowledge::search($p, $d['language'], $d['message']);
+        $items = $intent === 'faq' ? Question::outsideItems($d['message']) : [];
+        $query = $d['message'];
+        if ($items) {
+            $names = $en ? ['food' => 'food', 'drink' => 'drinks'] : ['food' => 'makanan', 'drink' => 'minuman'];
+            $topic = implode($en ? ' and ' : ' dan ', array_intersect_key($names, array_flip($items)));
+            $query = $en ? "outside $topic" : "$topic dari luar";
+        }
+        $sources = Knowledge::search($p, $d['language'], $query);
+        if ($items) {
+            $matches = fn ($text) => ! array_diff($items, Question::outsideItems($text));
+            $sources = array_values(array_filter($sources, fn ($s) => $matches($s['title'].' '.$s['text'])));
+            if (! $sources && $policy && $matches($policy->house_rules ?? '')) {
+                $sources[] = ['id' => "policy:$policy->id:rules", 'title' => $en ? 'House rules' : 'Aturan vila', 'text' => $policy->house_rules];
+            }
+            if (! $sources) {
+                $kitchen = PublicGuide::options($catalog, $state)->whereHas('amenities', fn ($q) => $q->where('code', 'kitchen'))->orderBy('name')->first();
+                return $reply(PublicGuide::food($kitchen, $en, $query), ['source' => $kitchen ? [
+                    'id' => 'catalog', 'title' => $p->name, 'text' => $kitchen->name.($en ? ' · Kitchen' : ' · Dapur'),
+                ] : null]);
+            }
+        }
         if ($policy && $intent !== 'faq') {
             $text = match ($intent) {
                 'arrival' => 'Check-in · '.substr($p->check_in_time, 0, 5).' '.$p->timezone,
@@ -115,7 +141,7 @@ class ConciergeController extends Controller
             $sources = [['id' => "policy:$policy->id:$intent", 'title' => ($en ? 'Stay policy' : 'Kebijakan menginap')." · v$policy->version", 'text' => $text]];
         }
         if (! $sources) {
-            return $reply($en ? 'I could not verify that from public information. Please confirm with the property team.' : 'Informasi ini belum ada di sumber publik. Silakan konfirmasi dengan pengelola vila.');
+            return $reply($en ? 'I can’t confirm that for this property. Please check with the host. I can also help with amenities, check-in times or prices.' : 'Saya belum bisa memastikannya untuk properti ini. Silakan tanyakan kepada pengelola. Saya juga bisa membantu mengecek fasilitas, jam masuk, atau harga.');
         }
         // Share only matching vocabulary from approved public text, never raw guest messages.
         $terms = array_values(array_intersect(Knowledge::words($d['message']), Knowledge::words(implode(' ', array_column($sources, 'title')).' '.implode(' ', array_column($sources, 'text')))));
