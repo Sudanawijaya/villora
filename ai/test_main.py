@@ -9,6 +9,7 @@ import main
 payload = {"intent": "faq", "language": "id", "terms": ["spa"],
            "sources": [{"id": "v1", "title": "Spa", "text": "Buka pukul 09.00."}]}
 auth = {"Authorization": "Bearer example"}
+FIXTURE_KEY = "not-a-real-google-key-fixture"
 
 
 def post(data, headers=auth):
@@ -47,14 +48,14 @@ def test_references(monkeypatch, source, text, status):
 def test_adapter_without_live_credentials(monkeypatch):
     async def respond(self, url, *, headers, json):
         assert url.endswith("gemini-test:generateContent")
-        assert headers["x-goog-api-key"] == "fixture"
+        assert headers["x-goog-api-key"] == FIXTURE_KEY
         assert json["generationConfig"]["responseMimeType"] == "application/json"
         return httpx.Response(200, request=httpx.Request("POST", url), json=result)
 
     result = {"candidates": [{"content": {"parts": [{"text": json.dumps({
         "source_id": "v1", "excerpt": "Buka pukul 09.00."})}]}}],
         "usageMetadata": {"totalTokenCount": 81}}
-    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setenv("GEMINI_API_KEY", FIXTURE_KEY)
     monkeypatch.setenv("GEMINI_MODEL", "gemini-test")
     monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     choice, tokens, version = asyncio.run(main.gemini(main.Context(**payload)))
@@ -76,7 +77,7 @@ def test_provider_failures_are_sanitized(monkeypatch, http_status, code):
                               json={"error": "fixture-key private provider payload"})
 
     monkeypatch.setenv("CONCIERGE_PROVIDER", "gemini")
-    monkeypatch.setenv("GEMINI_API_KEY", "fixture-key")
+    monkeypatch.setenv("GEMINI_API_KEY", FIXTURE_KEY)
     monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     response = post(payload)
     assert response.status_code == 503
@@ -96,7 +97,8 @@ def test_default_model_and_thought_parts(monkeypatch):
         assert url.endswith(main.DEFAULT_MODEL + ":generateContent")
         assert json["generationConfig"]["thinkingConfig"]["thinkingLevel"] == "MINIMAL"
         assert "tools" not in json
-        assert "fixture-key" not in str(json)
+        assert FIXTURE_KEY not in str(json)
+        assert "temperature" not in json["generationConfig"]
         return httpx.Response(200, request=httpx.Request("POST", url), json={
             "modelVersion": main.DEFAULT_MODEL,
             "candidates":[{"finishReason":"STOP","content":{"parts":[
@@ -106,7 +108,7 @@ def test_default_model_and_thought_parts(monkeypatch):
         })
 
     monkeypatch.setenv("CONCIERGE_PROVIDER", "gemini")
-    monkeypatch.setenv("GEMINI_API_KEY", "fixture-key")
+    monkeypatch.setenv("GEMINI_API_KEY", FIXTURE_KEY)
     monkeypatch.delenv("GEMINI_MODEL", raising=False)
     monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     result = post(payload)
@@ -124,7 +126,7 @@ def test_unusable_provider_response(monkeypatch, result, code):
         return httpx.Response(200, request=httpx.Request("POST", url), json=result)
 
     monkeypatch.setenv("CONCIERGE_PROVIDER", "gemini")
-    monkeypatch.setenv("GEMINI_API_KEY", "fixture-key")
+    monkeypatch.setenv("GEMINI_API_KEY", FIXTURE_KEY)
     monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     assert post(payload).json() == {"detail":{"code":code}}
 
@@ -133,7 +135,7 @@ def test_provider_timeout(monkeypatch):
     async def respond(*args, **kwargs):
         raise httpx.ReadTimeout("private")
     monkeypatch.setenv("CONCIERGE_PROVIDER", "gemini")
-    monkeypatch.setenv("GEMINI_API_KEY", "fixture")
+    monkeypatch.setenv("GEMINI_API_KEY", FIXTURE_KEY)
     monkeypatch.setattr(httpx.AsyncClient, "post", respond)
     assert post(payload).json() == {"detail":{"code":"timeout"}}
 
@@ -149,8 +151,58 @@ def test_live_check_uses_two_synthetic_requests(monkeypatch, capsys):
                 "excerpt":ctx.sources[0].text, "tokens":30}
 
     monkeypatch.setenv("CONCIERGE_PROVIDER", "gemini")
-    monkeypatch.setenv("GEMINI_API_KEY", "fixture-key")
+    monkeypatch.setenv("GEMINI_API_KEY", FIXTURE_KEY)
+    async def metadata(self, url, *, headers):
+        assert url.endswith(main.DEFAULT_MODEL)
+        assert headers["x-goog-api-key"] == FIXTURE_KEY
+        return httpx.Response(200, json={"supportedGenerationMethods": ["generateContent"]})
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", metadata)
     monkeypatch.setattr(check_gemini, "answer", mock)
     assert asyncio.run(check_gemini.check()) == 0
     assert calls == ["arrival", "owner_report"]
-    assert "fixture-key" not in capsys.readouterr().out
+    assert FIXTURE_KEY not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("key", ["", "x", "a" * 19, "a" * 20 + " b", "é" * 40])
+def test_invalid_key_stops_before_request(monkeypatch, capsys, key):
+    import check_gemini
+
+    async def unexpected(*args, **kwargs):
+        raise AssertionError("Incomplete key must not be sent")
+
+    monkeypatch.setenv("CONCIERGE_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", key)
+    monkeypatch.setattr(httpx.AsyncClient, "post", unexpected)
+    monkeypatch.setattr(httpx.AsyncClient, "get", unexpected)
+    assert not main.health()["configured"]
+    assert post(payload).json() == {"detail": {"code": "configuration"}}
+    assert asyncio.run(check_gemini.check()) == 1
+    assert "FAIL key:" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("response,reason,kind", [
+    (httpx.Response(400, text="<html>secret body</html>", headers={"content-type":"text/html"}), "model_request", "html"),
+    (httpx.Response(400, json={"error":{"message":"API key not valid. " + FIXTURE_KEY}}), "credential", "json"),
+    (httpx.Response(404, json={"error":{"message":FIXTURE_KEY}}), "model_request", "json"),
+    (httpx.Response(429, json={"error":{"message":FIXTURE_KEY}}), "quota", "json"),
+])
+def test_model_preflight_diagnostics_are_safe(monkeypatch, capsys, response, reason, kind):
+    import check_gemini
+
+    async def get(*args, **kwargs):
+        return response
+
+    async def unexpected(*args, **kwargs):
+        raise AssertionError("Generation must stop when model check fails")
+
+    monkeypatch.setenv("CONCIERGE_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", FIXTURE_KEY)
+    monkeypatch.setattr(httpx.AsyncClient, "get", get)
+    monkeypatch.setattr(check_gemini, "answer", unexpected)
+    assert asyncio.run(check_gemini.check()) == 1
+    output = capsys.readouterr().out
+    assert f"MODEL CHECK: HTTP {response.status_code} ({kind})" in output
+    assert f"FAIL model: {reason}" in output
+    assert FIXTURE_KEY not in output
+    assert "secret body" not in output

@@ -1,6 +1,7 @@
 # Local development only. No administrator rights or global PATH changes.
-param([switch]$Gemini, [string]$Model)
+param([switch]$Gemini, [string]$Model, [switch]$Clipboard)
 $ErrorActionPreference = 'Stop'
+if ($Clipboard -and !$Gemini) { throw '-Clipboard harus digunakan bersama -Gemini.' }
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location -LiteralPath $root
 $homeDir = Join-Path $env:LOCALAPPDATA 'Villora'
@@ -61,10 +62,12 @@ try {
     $env:CONCIERGE_URL = 'http://127.0.0.1:8015'
     $env:CONCIERGE_TOKEN = [guid]::NewGuid().ToString('N')
     if ((Test-Path -LiteralPath $python) -and !(Get-VilloraListener 8015)) {
+        if ($Gemini) {
+            . "$PSScriptRoot\gemini.ps1"
+            Enable-VilloraGemini $Model -Clipboard:$Clipboard
+        }
         try {
             if ($Gemini) {
-                . "$PSScriptRoot\gemini.ps1"
-                Enable-VilloraGemini $Model
                 & $python "$root\ai\check_gemini.py"
                 if ($LASTEXITCODE) { Write-Warning 'Gemini belum terverifikasi. Gunakan sumber lokal jika AI gagal.' }
             }

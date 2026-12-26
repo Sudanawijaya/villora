@@ -8,7 +8,7 @@ Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan 
 
 ## M8 · Gemini API
 
-Aktifkan Gemini untuk Concierge dan Asisten Pemilik dengan `start-demo.cmd -Gemini` atau `start-villora.cmd -Gemini`. Simulator tetap menjadi mode demo standar. [Panduan aktivasi dan cara kerja](docs/15-belajar-m8.md)
+Aktifkan Gemini untuk Concierge dan Asisten Pemilik dengan `start-demo.cmd -Gemini` atau `start-villora.cmd -Gemini`. Jika prompt tersembunyi gagal menerima key lengkap, salin ulang key dan gunakan `start-demo.cmd -Gemini -Clipboard`. Simulator tetap menjadi mode demo standar. [Panduan aktivasi dan cara kerja](docs/15-belajar-m8.md)
 
 ## M7 · Tur interaktif
 

@@ -70,6 +70,13 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r ai/requirements.txt pytest==9.2.0
       - run: python -m pytest ai -q
+  launcher:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Gemini input without real credentials
+        shell: powershell
+        run: .\scripts\test-gemini.ps1
   tour:
     runs-on: ubuntu-latest
     timeout-minutes: 15

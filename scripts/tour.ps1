@@ -1,5 +1,6 @@
-param([switch]$Stop, [switch]$Gemini, [string]$Model)
+param([switch]$Stop, [switch]$Gemini, [string]$Model, [switch]$Clipboard)
 $ErrorActionPreference='Stop'
+if ($Clipboard -and (!$Gemini -or $Stop)) { throw '-Clipboard harus digunakan bersama -Gemini untuk memulai demo.' }
 Set-Location (Split-Path $PSScriptRoot -Parent)
 if (!(Get-Command docker -ErrorAction SilentlyContinue)) { throw 'Buka Docker Desktop dengan Linux containers terlebih dahulu.' }
 function New-TourSecret {
@@ -24,7 +25,7 @@ try {
     } else {
         if ($Gemini) {
             . "$PSScriptRoot\gemini.ps1"
-            Enable-VilloraGemini $Model
+            Enable-VilloraGemini $Model -Clipboard:$Clipboard
         }
         docker compose --env-file .env.tour -f compose.demo.yaml up -d --build --wait
         $code = $LASTEXITCODE

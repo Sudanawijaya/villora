@@ -14,11 +14,11 @@ git pull --ff-only origin main
 .\start-demo.cmd -Gemini
 ```
 
-3. Tempel key pada prompt tersembunyi. Launcher menjalankan Docker kemudian melakukan sampai dua permintaan Gemini menggunakan fixture sintetis (kebijakan tamu dan laporan pemilik). Permintaan ini dapat menggunakan kuota atau dikenai biaya. Jika berhasil terminal menampilkan `OK arrival` dan `OK owner_report` beserta model dan jumlah token. Status health sendiri hanya berarti konfigurasi layanan tersedia, bukan bukti Gemini merespons.
+3. Tempel key pada prompt tersembunyi. Jika input hanya masuk satu karakter, salin ulang API key lengkap langsung dari AI Studio dan jalankan `.\start-demo.cmd -Gemini -Clipboard`. Opsi ini membaca clipboard satu kali tanpa mencetak atau menyimpan isinya. Launcher menolak input kosong, kurang dari 20 karakter, lebih dari 512 karakter, atau karakter internal yang bukan ASCII terlihat; ini pemeriksaan kelengkapan sederhana, bukan bukti autentikasi. Launcher menjalankan Docker kemudian memeriksa metadata model dan melakukan sampai dua permintaan Gemini menggunakan fixture sintetis (kebijakan tamu dan laporan pemilik). Permintaan ini dapat menggunakan kuota atau dikenai biaya. Jika berhasil terminal menampilkan `OK arrival` dan `OK owner_report` beserta model dan jumlah token. Status health sendiri hanya berarti konfigurasi layanan tersedia, bukan bukti Gemini merespons.
 4. Buka http://127.0.0.1:8888/demo. Mulai tur, pilih **Tamu**, buka **Villora Concierge**, lalu tanya “Kapan bisa check-in?”. Kembali ke tur sebagai **Pemilik** dan tanya “Kenapa okupansi berubah?”. Pastikan toggle layanan AI tidak dalam keadaan offline. Label Gemini muncul hanya pada jawaban dengan kutipan yang lolos pemeriksaan.
 5. Jika ingin kembali ke simulator tanpa key, jalankan `.\start-demo.cmd`. Untuk menghentikan layanan gunakan `.\start-demo.cmd -Stop`. Tidak perlu menghapus volume atau mereset data. Sebelum memakai model lain, pastikan model mendukung REST generateContent serta structured output, lalu tambahkan `-Model nama-model`.
 
-Untuk mode development biasa, hentikan launcher lama dengan Ctrl+C. Jika venv Python belum dibuat, jalankan `.\ai\setup.cmd`. Kemudian jalankan `.\start-villora.cmd -Gemini` dan buka port 8000. Tidak ada migrasi atau dependensi Python baru di M8. Mode dengan parameter Gemini meminta key lagi saat restart. Mode lama dengan environment process tetap didukung.
+Untuk mode development biasa, hentikan launcher lama dengan Ctrl+C. Jika venv Python belum dibuat, jalankan `.\ai\setup.cmd`. Kemudian jalankan `.\start-villora.cmd -Gemini` dan buka port 8000. Tidak ada migrasi atau dependensi Python baru di M8. Mode dengan parameter Gemini meminta key lagi saat restart kecuali menggunakan opsi `-Clipboard` secara eksplisit; salin ulang key sebelum menjalankannya dan bersihkan clipboard setelah selesai. Mode lama dengan environment process tetap didukung.
 
 ## Keamanan dan biaya
 
@@ -41,12 +41,15 @@ Lihat [adapter Python](../ai/main.py), [pemeriksaan koneksi](../ai/check_gemini.
 
 | Kode terminal | Tindakan |
 | --- | --- |
+| FAIL key / KEY LENGTH: 1 | Salin API key lengkap dari AI Studio dan gunakan `-Gemini -Clipboard`. Jangan kirim key ke chat. |
 | credential | Periksa key aktif dan izin Gemini di AI Studio. |
 | configuration | Pastikan key dan nama model benar. |
 | model_request | Periksa akses model dan dukungan structured output. |
 | quota | Periksa kuota dan biaya. Jangan mengulang otomatis. |
 | timeout / unavailable | Periksa internet, penyedia layanan, lalu coba pada lain waktu. |
 | incomplete / invalid_response / invalid_source | Respons tidak lengkap atau gagal validasi. Gunakan sumber lokal. |
+
+`MODEL CHECK` menampilkan status HTTP dan kategori format respons (JSON/HTML/other), tanpa isi respons maupun key. Jika metadata gagal, probe tidak mengirim permintaan generasi. Jika metadata berhasil namun generasi gagal, periksa format permintaan atau kuota.
 
 Harga dan kalender adalah jawaban lokal yang disengaja. Label lokal pada pertanyaan tersebut tidak berarti Gemini rusak. Untuk memverifikasi lagi gunakan launcher dengan parameter Gemini. Gunakan simulator saat demo offline.
 
