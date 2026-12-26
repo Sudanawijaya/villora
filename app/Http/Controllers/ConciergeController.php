@@ -43,17 +43,30 @@ class ConciergeController extends Controller
         if ($intent === 'deny') {
             return $reply($en ? 'I can only help with public villa information.' : 'Saya hanya dapat membantu dengan informasi publik vila.');
         }
+        // Keep computed facts and citations under Laravel's control.
+        $guide = function (string $message, array $extras = [], ?string $alternative = null) use ($reply, $d, $en) {
+            $choices = $alternative ? [$message, $alternative] : [$message];
+            $sources = [];
+            foreach ($choices as $index => $choice) {
+                $sources[] = ['id' => "guide:$index", 'title' => $en ? 'Guest guidance' : 'Panduan tamu', 'text' => preg_replace('/\s+/u', ' ', $choice)];
+            }
+            $terms = array_intersect(Knowledge::words($d['message']), Knowledge::words(implode(' ', $choices)));
+            $result = Answer::select('faq', $d['language'], $sources, array_slice(array_values($terms), 0, 32));
+            unset($result['source']);
+
+            return $reply($result['excerpt'], $extras + $result);
+        };
         if ($intent === 'invalid_count') {
-            return $reply($en ? 'Choose 1–50 guests.' : 'Masukkan 1–50 tamu.');
+            return $guide($en ? 'Choose 1–50 guests.' : 'Masukkan 1–50 tamu.');
         }
         if ($intent === 'overview') {
             $options = PublicGuide::options($catalog, $state)->orderBy('name')->limit(5)->get();
             if ($options->isEmpty()) {
-                return $reply($en ? 'No published villas match these preferences.' : 'Belum ada vila yang sesuai dengan pilihan ini.');
+                return $guide($en ? 'No published villas match these preferences.' : 'Belum ada vila yang sesuai dengan pilihan ini.');
             }
             $summary = PublicGuide::summary($options, $p, $en);
 
-            return $reply($summary, ['source' => ['id' => 'catalog', 'title' => $p->name, 'text' => $summary]]);
+            return $guide($summary, ['source' => ['id' => 'catalog', 'title' => $p->name, 'text' => $summary]]);
         }
         if ($intent === 'search' && ! isset($state['dates']) && ! isset($state['guests']) && preg_match('/jam|kapan|pukul|biaya|hours|when|time|cost/iu', $d['message']) && Knowledge::search($p, $d['language'], $d['message'])) {
             $intent = 'faq';
@@ -78,7 +91,7 @@ class ConciergeController extends Controller
             $state['until'] = time() + 1800;
             $request->session()->put($key, $state);
             if ($intent === 'invalid_dates') {
-                return $reply($en ? 'Send two valid dates (YYYY-MM-DD), up to 30 nights, starting today or later.' : 'Kirim dua tanggal valid (YYYY-MM-DD), mulai hari ini atau setelahnya, maksimal 30 malam.');
+                return $guide($en ? 'Send two valid dates (YYYY-MM-DD), up to 30 nights, starting today or later.' : 'Kirim dua tanggal valid (YYYY-MM-DD), mulai hari ini atau setelahnya, maksimal 30 malam.');
             }
             $catalog = PublicGuide::options($catalog, $state);
             $complete = $guests && $range;
@@ -108,11 +121,21 @@ class ConciergeController extends Controller
                 default => $en ? "Available for $guests guests. Dates are not held yet." : "Tersedia untuk $guests tamu. Tanggal belum dikunci."
             };
 
-            return $reply($message, ['units' => $units, 'checked' => now($p->timezone)->format('d M Y · H:i').' '.$p->timezone, 'dates' => $range, 'source' => ['id' => 'catalog', 'title' => $en ? 'Live catalogue' : 'Katalog langsung', 'text' => $p->name]]);
+            $alternative = null;
+            if ($units) {
+                $first = $units[0];
+                $detail = $complete
+                    ? 'Rp'.number_format($first['total_idr'], 0, ',', '.')
+                    : ($en ? 'Up to '.$first['capacity'].' guests' : 'Maksimal '.$first['capacity'].' tamu');
+                $alternative = $first['name']." · $detail. $message";
+            }
+
+            return $guide($message, ['units' => $units, 'checked' => now($p->timezone)->format('d M Y · H:i').' '.$p->timezone, 'dates' => $range, 'source' => ['id' => 'catalog', 'title' => $en ? 'Live catalogue' : 'Katalog langsung', 'text' => $p->name]], $alternative);
         }
         $policy = $p->policyVersions()->where('tenant_id', $site->id)->where('effective_at', '<=', now())->orderByDesc('version')->first();
         $items = $intent === 'faq' ? Question::outsideItems($d['message']) : [];
-        $query = $d['message'];
+        $sleeping = $intent === 'faq' && ! $items ? Question::sleepingTopic($d['message']) : null;
+        $query = $sleeping ?? $d['message'];
         if ($items) {
             $names = $en ? ['food' => 'food', 'drink' => 'drinks'] : ['food' => 'makanan', 'drink' => 'minuman'];
             $topic = implode($en ? ' and ' : ' dan ', array_intersect_key($names, array_flip($items)));
@@ -128,7 +151,7 @@ class ConciergeController extends Controller
             if (! $sources) {
                 $kitchen = PublicGuide::options($catalog, $state)->whereHas('amenities', fn ($q) => $q->where('code', 'kitchen'))->orderBy('name')->first();
 
-                return $reply(PublicGuide::food($kitchen, $en, $query), ['source' => $kitchen ? [
+                return $guide(PublicGuide::food($kitchen, $en, $query), ['source' => $kitchen ? [
                     'id' => 'catalog', 'title' => $p->name, 'text' => $kitchen->name.($en ? ' · Kitchen' : ' · Dapur'),
                 ] : null]);
             }
@@ -142,8 +165,27 @@ class ConciergeController extends Controller
             };
             $sources = [['id' => "policy:$policy->id:$intent", 'title' => ($en ? 'Stay policy' : 'Kebijakan menginap')." · v$policy->version", 'text' => $text]];
         }
+        if (! $sources && $intent === 'faq') {
+            $sources = PublicGuide::descriptions(PublicGuide::options(clone $catalog, $state), $query);
+        }
+        if (! $sources && $sleeping) {
+            $label = $en ? $sleeping : ($sleeping === 'beds' ? 'kasur' : 'kamar tidur');
+            $missing = $en
+                ? "I couldn’t find the number of $label in the published details. Please confirm with the host."
+                : "Jumlah $label belum tercantum di informasi vila. Silakan konfirmasi dengan pengelola.";
+            $unit = PublicGuide::options($catalog, $state)->orderBy('name')->first();
+            if (! $unit) {
+                return $guide($missing);
+            }
+            $capacity = $en ? "$unit->name accommodates up to $unit->max_guests guests." : "Kapasitas $unit->name maksimal $unit->max_guests tamu.";
+
+            return $guide("$missing $capacity", ['source' => ['id' => 'catalog', 'title' => $p->name, 'text' => $capacity]], "$capacity $missing");
+        }
         if (! $sources) {
-            return $reply($en ? 'I can’t confirm that for this property. Please check with the host. I can also help with amenities, check-in times or prices.' : 'Saya belum bisa memastikannya untuk properti ini. Silakan tanyakan kepada pengelola. Saya juga bisa membantu mengecek fasilitas, jam masuk, atau harga.');
+            $clarify = $en ? 'Could you rephrase your question? I can check villa facilities, prices or stay policies.' : 'Bisa perjelas pertanyaannya? Saya bisa membantu mengecek fasilitas, harga, atau aturan vila.';
+            $missing = $en ? 'I couldn’t verify this from the published information. Please check with the host.' : 'Saya belum menemukan jawabannya di informasi vila yang tersedia. Silakan konfirmasi dengan pengelola.';
+
+            return $guide($clarify, [], $missing);
         }
         // Share only matching vocabulary from approved public text, never raw guest messages.
         $terms = array_values(array_intersect(Knowledge::words($d['message']), Knowledge::words(implode(' ', array_column($sources, 'title')).' '.implode(' ', array_column($sources, 'text')))));

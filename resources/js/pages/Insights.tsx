@@ -82,7 +82,6 @@ export default function Insights(props: Props) {
         [q, type] = useState(''),
         [answer, setAnswer] = useState(''),
         [mode, setMode] = useState(''),
-        [version, setVersion] = useState<string | null>(null),
         [fallback, setFallback] = useState<string | null>(null),
         [busy, setBusy] = useState(false),
         [error, warn] = useState('');
@@ -102,7 +101,6 @@ export default function Insights(props: Props) {
         setBusy(true);
         setAnswer('');
         setMode('');
-        setVersion(null);
         setFallback(null);
         type(message);
         try {
@@ -136,7 +134,6 @@ export default function Insights(props: Props) {
                 setData(result);
                 select(result.metric);
                 setMode(result.model);
-                setVersion(result.model_version ?? null);
                 setFallback(result.fallback ?? null);
             }
             setAnswer(result.answer);
@@ -292,7 +289,6 @@ export default function Insights(props: Props) {
                                           <small>
                                               <AnswerOrigin
                                                   model={mode}
-                                                  version={version}
                                                   fallback={fallback}
                                                   en={en}
                                               />{' '}

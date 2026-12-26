@@ -22,6 +22,9 @@ final class Question
         if ($intent !== 'faq') {
             return [$intent, $previous];
         }
+        if (self::sleepingTopic($q)) {
+            return ['faq', $previous];
+        }
         $count = null;
         $numbers = explode(' ', 'nol satu dua tiga empat lima enam tujuh delapan sembilan sepuluh zero one two three four five six seven eight nine ten');
         if (preg_match('/\b(\d+|'.implode('|', $numbers).')\s*(orang|tamu|pax|guests?|people|persons?)\b/u', $q, $m)) {
@@ -71,6 +74,15 @@ final class Question
         }
 
         return ['search', $state];
+    }
+
+    public static function sleepingTopic(string $text): ?string
+    {
+        return match (true) {
+            (bool) preg_match('/\b(?:kasur|ranjang|tempat\s+tidur|beds?|mattress(?:es)?)(?:nya)?\b/iu', $text) => 'beds',
+            (bool) preg_match('/\b(?:kamar\s+tidur|bedrooms?)(?:nya)?\b/iu', $text) => 'bedrooms',
+            default => null,
+        };
     }
 
     public static function outsideItems(string $text): array

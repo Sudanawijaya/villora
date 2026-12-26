@@ -1,6 +1,6 @@
 .stay .desk {
     margin: 24px 0 0;
-    border-block: 1px solid var(--line);
+    container-type: inline-size;
     color: var(--ink);
     font-size: 14px;
     line-height: 1.6;
@@ -21,25 +21,57 @@
     opacity: 0.48;
     cursor: default;
 }
-.desk-toggle {
-    padding: 17px 2px;
+.desk .desk-toggle {
+    padding: 18px 22px;
+    gap: 16px;
+    border-radius: 16px;
+    background: var(--ink);
+    color: var(--paper);
     width: 100%;
     text-align: left;
 }
-.desk-toggle span {
-    font: 500 21px/1.2 var(--font-display);
+.desk-toggle:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 4px;
+}
+.desk-toggle > svg {
+    flex-shrink: 0;
+}
+.desk-prompt {
+    font: 600 22px/1.25 var(--font-display);
     letter-spacing: -0.025em;
 }
-.desk-toggle svg:last-child {
+.desk-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 24px;
+    font-weight: 700;
+    white-space: nowrap;
     margin-left: auto;
+}
+.desk-toggle:hover .desk-action {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--paper) 35%, transparent);
+}
+.desk-toggle[aria-expanded='true'] .desk-action svg {
+    transform: rotate(180deg);
 }
 .desk small,
 .desk-toolbar {
     color: var(--sub);
     font-size: 12px;
 }
-.desk-toggle small {
-    margin-left: 12px;
+.desk .desk-prompt small {
+    display: block;
+    margin-top: 4px;
+    color: inherit;
+    font: 400 14px/1.5 var(--font-sans, sans-serif);
+    letter-spacing: normal;
 }
 .desk-body {
     padding: 8px 0 24px;
@@ -153,10 +185,20 @@
     min-width: 44px;
     min-height: 44px;
 }
-@media (max-width: 760px) {
-    .desk-toggle small {
-        display: none;
+@container (max-width: 560px) {
+    .desk .desk-toggle {
+        flex-wrap: wrap;
+        padding: 16px;
+        gap: 12px;
     }
+    .desk-prompt {
+        flex: 1;
+    }
+    .desk-action {
+        width: 100%;
+    }
+}
+@media (max-width: 760px) {
     .desk-log {
         max-height: 46dvh;
     }

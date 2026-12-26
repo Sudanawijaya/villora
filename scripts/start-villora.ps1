@@ -31,7 +31,12 @@ function Wait-VilloraHttp([int]$Port, [string]$Route, $Process) {
     throw "Server $Port belum siap. Periksa log di $homeDir."
 }
 foreach ($file in @($php,$pg,$router,$vite,'.env','artisan',"$data\PG_VERSION","$phpDir\php.ini")) {
-    if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Belum tersedia: $file. Selesaikan instalasi lokal Villora." }
+    try {
+        $available = Test-Path -LiteralPath $file -PathType Leaf
+    } catch [System.UnauthorizedAccessException] {
+        throw "Akses ditolak untuk $file. Jalankan launcher dari akun Windows yang dipakai untuk menyiapkan Villora."
+    }
+    if (!$available) { throw "Belum tersedia: $file. Selesaikan instalasi lokal Villora." }
 }
 $guard = [IO.File]::Open((Join-Path $homeDir 'launcher.lock'),'OpenOrCreate','ReadWrite','None')
 try {
@@ -61,16 +66,23 @@ try {
     $python = Join-Path $root 'ai\.venv\Scripts\python.exe'
     $env:CONCIERGE_URL = 'http://127.0.0.1:8015'
     $env:CONCIERGE_TOKEN = [guid]::NewGuid().ToString('N')
-    if ((Test-Path -LiteralPath $python) -and !(Get-VilloraListener 8015)) {
+    $aiUnavailable = if (!(Test-Path -LiteralPath $python)) {
+        'Python untuk FastAPI belum tersedia. Jalankan .\ai\setup.cmd.'
+    } elseif (Get-VilloraListener 8015) {
+        'Port 8015 sudah terpakai. Hentikan proses FastAPI Villora lama jika masih berjalan.'
+    }
+    if (!$aiUnavailable) {
         if ($Gemini) {
             . "$PSScriptRoot\gemini.ps1"
             Enable-VilloraGemini $Model -Clipboard:$Clipboard
         }
+        $aiStep = 'verifikasi Gemini'
         try {
             if ($Gemini) {
                 & $python "$root\ai\check_gemini.py"
                 if ($LASTEXITCODE) { Write-Warning 'Gemini belum terverifikasi. Gunakan sumber lokal jika AI gagal.' }
             }
+            $aiStep = 'menjalankan FastAPI'
             # A Windows venv redirector can have a different PID from its listener.
             $interpreter = & $python -I -c 'import sys; print(sys._base_executable)'
             if ($LASTEXITCODE -or !(Test-Path -LiteralPath $interpreter)) { throw 'Python belum siap.' }
@@ -80,11 +92,11 @@ try {
             Write-Host 'Villora Concierge aktif.'
         } catch {
             $env:CONCIERGE_TOKEN = ''
-            Write-Warning 'FastAPI belum siap. Concierge memakai sumber lokal.'
+            Write-Warning "Gagal pada tahap $aiStep. Concierge memakai sumber lokal. Log FastAPI: $homeDir\ai.err."
         }
     } else {
         $env:CONCIERGE_TOKEN = ''
-        Write-Host 'Concierge lokal aktif. Untuk FastAPI periksa ai\.venv dan port 8015.'
+        Write-Warning "$aiUnavailable Concierge memakai sumber lokal."
     }
     Remove-Item Env:GEMINI_API_KEY, Env:GEMINI_MODEL, Env:CONCIERGE_PROVIDER -ErrorAction SilentlyContinue
     $web = Start-Process -FilePath $php -ArgumentList ('-S 127.0.0.1:8000 "' + $router + '"') -WorkingDirectory "$root\public" -WindowStyle Hidden -RedirectStandardOutput "$homeDir\web.out" -RedirectStandardError "$homeDir\web.err" -PassThru

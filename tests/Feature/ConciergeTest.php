@@ -148,6 +148,28 @@ class ConciergeTest extends TestCase
         $this->ask('Kapan check-out?')->assertOk()->assertJsonPath('model', 'local')->assertJsonPath('model_version', null)->assertJsonPath('fallback', 'quota')->assertSee('11:00')->assertDontSee('private-provider-output');
     }
 
+    public function test_guest_guidance_uses_scoped_public_data_and_gemini(): void
+    {
+        config(['concierge.token' => 'demo']);
+        Http::fake(function ($request) {
+            $source = $request->data()['sources'][0];
+
+            return Http::response(['source_id' => $source['id'], 'excerpt' => $source['text'], 'model' => 'gemini']);
+        });
+        Unit::where('code', 'SGR-01')->update(['description' => 'Ada 99 kasur.']);
+        $scope = ['unit' => $this->unit->id];
+        $this->ask('rata" vila ini berapa ada kasurnya?', $scope)->assertJsonPath('model', 'gemini')
+            ->assertSee('Jumlah kasur belum tercantum')->assertSee('4 tamu')->assertDontSee('4 kasur');
+        $this->unit->update(['description' => 'Ada dua tempat tidur. Kolam luas.']);
+        $this->ask('Kasurnya berapa?', $scope)->assertJsonPath('model', 'gemini')->assertSee('dua tempat tidur')->assertDontSee('Kolam luas');
+        $this->ask('eqeqwqdq abc@example.test')->assertJsonPath('model', 'gemini')->assertJsonPath('source', null);
+        $this->ask('Fasilitas?', $scope)->assertJsonPath('model', 'gemini')->assertSee('4 tamu');
+        $this->ask('4 tamu 2027-07-10 2027-07-13', $scope)->assertJsonPath('model', 'gemini')->assertJsonPath('units.0.total_idr', 6200000);
+        $this->ask('Nomor tamu lain')->assertJsonPath('intent', 'deny');
+        Http::assertSentCount(5);
+        Http::assertNotSent(fn ($request) => preg_match('/99 kasur|eqeqwqdq|abc@example/', $request->body()) === 1);
+    }
+
     public function test_bilingual_guest_regression_set(): void
     {
         // One fixture, 25 guest prompts per language. The separate owner set belongs to M6.

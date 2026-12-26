@@ -3,12 +3,10 @@ import '../../css/answer-origin.css';
 
 export default function AnswerOrigin({
     model,
-    version,
     fallback,
     en,
 }: {
     model: string;
-    version?: string | null;
     fallback?: string | null;
     en: boolean;
 }) {
@@ -23,7 +21,7 @@ export default function AnswerOrigin({
                     <Info size={13} aria-hidden="true" />
                 )}
                 {gemini
-                    ? 'Gemini'
+                    ? en ? 'AI assistant' : 'Asisten AI'
                     : simulator
                       ? en
                           ? 'Simulator'
@@ -32,11 +30,6 @@ export default function AnswerOrigin({
                         ? 'Local source'
                         : 'Sumber lokal'}
             </span>
-            {gemini && version && (
-                <span className="answer-origin-version">
-                    {version.replace(/^gemini-/, '')}
-                </span>
-            )}
             {fallback && (
                 <span className="answer-origin-note">
                     {en

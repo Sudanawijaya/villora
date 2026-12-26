@@ -13,6 +13,8 @@ final class Knowledge
     public static function words(string $text): array
     {
         $text = mb_strtolower($text);
+        $text = preg_replace('/\b(?:kasur|ranjang|tempat\s+tidur|beds?|mattress(?:es)?)(?:nya)?\b/u', 'beds', $text);
+        $text = preg_replace('/\b(?:kamar\s+tidur|bedrooms?)(?:nya)?\b/u', 'bedrooms', $text);
         foreach (['pets' => 'hewan|anjing|kucing|dogs?|cats?|pets?|binatang', 'transport' => 'antar jemput|jemput|shuttle|pickup|transfer', 'airport' => 'bandara|airport', 'breakfast' => 'sarapan|breakfast', 'parking' => 'parkir|parking', 'pool' => 'kolam|pool', 'smoke' => 'rokok|merokok|smoking|smoke', 'wifi' => 'wi-fi|wifi|internet', 'children' => 'anak|kids|children', 'cancel' => 'cancel\w*|pembatalan|batal\w*|refund', 'service' => 'layanan|service', 'hours' => 'hours|jam|pukul'] as $key => $pattern) {
             $text = preg_replace('/\b('.$pattern.')\b/u', $key, $text);
         }

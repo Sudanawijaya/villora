@@ -2,9 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import {
     ArrowUp,
     ArrowUpRight,
-    ConciergeBell,
-    Plus,
-    Minus,
+    MessagesSquare,
+    ChevronDown,
     RotateCcw,
 } from 'lucide-react';
 import { money } from './ui';
@@ -16,7 +15,6 @@ type Reply = {
     message: string;
     source: { title: string; text: string } | null;
     model: string;
-    model_version?: string | null;
     fallback?: string | null;
     checked?: string;
     dates?: string[];
@@ -132,15 +130,20 @@ export default function Concierge({
                 aria-expanded={open}
                 onClick={() => toggle(!open)}
             >
-                <ConciergeBell size={23} strokeWidth={1.4} />
-                <span>Villora Concierge</span>
-                <small>
-                    {t(
-                        'Tanyakan fasilitas, tarif, atau aturan vila',
-                        'Ask about amenities, prices or policies',
-                    )}
-                </small>
-                {open ? <Minus size={18} /> : <Plus size={18} />}
+                <MessagesSquare size={26} aria-hidden="true" />
+                <span className="desk-prompt">
+                    {t('Butuh bantuan?', 'Need help?')}
+                    <small>
+                        {t(
+                            'Tanyakan fasilitas, harga, atau aturan vila.',
+                            'Ask about amenities, prices or villa policies.',
+                        )}
+                    </small>
+                </span>
+                <span className="desk-action">
+                    {open ? t('Tutup', 'Close') : t('Tanya Villora', 'Ask Villora')}
+                    <ChevronDown size={18} aria-hidden="true" />
+                </span>
             </button>
             {open && (
                 <div className="desk-body">
@@ -199,7 +202,6 @@ export default function Concierge({
                                     <small>
                                         <AnswerOrigin
                                             model={r.model}
-                                            version={r.model_version}
                                             fallback={r.fallback}
                                             en={en}
                                         />

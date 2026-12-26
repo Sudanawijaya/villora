@@ -17,10 +17,6 @@
     padding: 2px 7px;
     font-weight: 600;
 }
-.answer-origin-version {
-    font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
-}
 .answer-origin-note {
     flex-basis: 100%;
     font-size: 12px;

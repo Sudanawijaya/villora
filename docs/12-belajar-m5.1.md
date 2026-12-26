@@ -13,6 +13,6 @@ Untuk menerbitkan jawaban resmi, buka **Properti → Kelola FAQ Concierge** pada
 
 ## Kontrak
 
-Endpoint `POST /api/v1/concierge/messages` menerima parameter yang sama dengan M5. [Question](../app/Domain/Concierge/Question.php) mengenali intent baru `overview`. [PublicGuide](../app/Domain/Concierge/PublicGuide.php) menyusun ringkasan dari katalog terbit. Respons ringkasan berisi `message`, `model=local`, `units=[]` dan sumber katalog jika tersedia. Pertanyaan makanan memakai `intent=faq`. Jika hanya ada bukti fasilitas dapur, sumber katalog merujuk pada fasilitas itu saja.
+Endpoint `POST /api/v1/concierge/messages` menerima parameter yang sama dengan M5. [Question](../app/Domain/Concierge/Question.php) mengenali intent baru `overview`. [PublicGuide](../app/Domain/Concierge/PublicGuide.php) menyusun ringkasan dari katalog terbit. Respons ringkasan berisi `message`, `model` sesuai penyedia jawaban, `units=[]` dan sumber katalog jika tersedia. Pertanyaan makanan memakai `intent=faq`. Jika hanya ada bukti fasilitas dapur, sumber katalog merujuk pada fasilitas itu saja.
 
-Label Katalog lokal tetap normal untuk data katalog. FastAPI dan Gemini hanya memilih kutipan dari sumber yang tersedia. Pesan mentah dan riwayat tamu tidak dikirim ke model. Jalankan [tes Concierge](../tests/Feature/ConciergeTest.php) hanya di PostgreSQL `villora_test` sesuai panduan M5.
+Sejak M8, jawaban katalog juga melewati penyedia AI bila aktif. FastAPI dan Gemini hanya memilih kutipan dari sumber yang tersedia. Pesan mentah dan riwayat tamu tidak dikirim ke model. Jalankan [tes Concierge](../tests/Feature/ConciergeTest.php) hanya di PostgreSQL `villora_test` sesuai panduan M5.

@@ -9,6 +9,32 @@ use Illuminate\Support\Collection;
 
 final class PublicGuide
 {
+    public static function descriptions(Builder $catalog, string $query): array
+    {
+        $terms = Knowledge::words($query);
+        $sources = [];
+        if (! $terms) {
+            return [];
+        }
+        foreach ($catalog->withoutEagerLoads()->orderBy('name')->lazy(30) as $unit) {
+            $lines = preg_split('/\R+|(?<=[.!?])\s+/u', trim((string) $unit->description));
+            $matches = [];
+            foreach ($lines as $line) {
+                if (mb_strlen($line) <= 900 && array_intersect($terms, Knowledge::words($line))) {
+                    $matches[] = "$unit->name: $line";
+                }
+            }
+            if ($matches) {
+                $sources[] = ['id' => "unit:$unit->id", 'title' => $unit->name, 'text' => implode("\n", array_slice($matches, 0, 5))];
+            }
+            if (count($sources) === 5) {
+                break;
+            }
+        }
+
+        return $sources;
+    }
+
     public static function options(Builder $catalog, array $state): Builder
     {
         $catalog->where('max_guests', '>=', $state['guests'] ?? 1);
