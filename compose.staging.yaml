@@ -1,0 +1,45 @@
+# Overlay for compose.demo.yaml. Never use development PG volumes on staging.
+name: villora-staging
+services:
+  web:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      APP_URL: https://${SITE_HOST:?Missing SITE_HOST}
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_COOKIE: __Host-villora_stage
+    volumes:
+      - ./deploy/staging-apache.conf:/etc/apache2/conf-enabled/villora.conf:ro
+  scheduler:
+    restart: unless-stopped
+    environment:
+      APP_URL: https://${SITE_HOST:?Missing SITE_HOST}
+  database:
+    restart: unless-stopped
+  concierge:
+    restart: unless-stopped
+    environment:
+      CONCIERGE_PROVIDER: simulator
+      GEMINI_API_KEY: ""
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:?Missing SITE_HOST}
+      REVIEW_HASH: ${REVIEW_HASH:?Missing REVIEW_HASH}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/showcase:/srv/site:ro
+      - ./docs/images:/srv/screens:ro
+      - ./public/images:/srv/photos:ro
+      - certificates:/data
+      - edge_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+volumes:
+  certificates:
+  edge_config:

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Villora — Sistem manajemen vila · Sudana Wijaya</title>
+<meta name="description" content="Studi kasus Villora oleh Sudana Wijaya. Ikuti perjalanan satu reservasi dari pemilihan vila hingga laporan pemilik.">
+<meta name="theme-color" content="#183e35">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153f35;background:#f8f6ef;font:16px/1.55 system-ui,sans-serif}a{color:inherit;text-underline-offset:5px}a:focus-visible,button:focus-visible{outline:3px solid #d09b50;outline-offset:5px}
+.wrap{width:min(87%,1250px);margin:auto}
+header,nav,footer,.links{display:flex;align-items:center;justify-content:space-between;gap:30px}
+header{padding:24px 0}.brand,h1,h2,h3{font:normal 38px/1.04 Georgia,serif;letter-spacing:-.045em;margin:0}
+nav a,.brand,.cta{text-decoration:none}nav{font-size:14px;font-weight:500}nav a:hover{text-decoration:underline}
+.hero{background:linear-gradient(90deg,#0a251fe6,#0a251f8c 49%,#09251c12),url(/photos/stay.webp) center 56%/cover;color:#fffdf5;display:grid;align-items:center;min-height:clamp(550px,73svh,830px);padding:72px 0}
+h1{font-size:clamp(65px,7.3vw,120px);max-width:12em}em{font-weight:400;color:#f1d6aa}.hero p{max-width:460px;font-size:18px;margin:24px 0 32px}
+.cta{display:inline-flex;gap:32px;align-items:center;background:#f8f6ef;color:#153f35;font-weight:600;padding:15px 24px;border-radius:4px;font-size:15px}
+.cta:hover{background:#f1d6aa}.hero small{display:block;margin-top:14px;color:#fffdf5}
+section{padding:clamp(54px,7vw,100px) 0}h2{font-size:clamp(42px,5vw,78px)}h3{font-size:34px}
+.layout{display:grid;grid-template-columns:29% 1fr;gap:6%;align-items:start;margin-top:42px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;border-top:1px solid #bfc9bd;display:block;width:100%;text-align:left;padding:19px 0;font-size:18px}
+button[aria-pressed=true]{font-weight:650}button[aria-pressed=true]:after{content:'+';float:right}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border:1px solid #d5d7ca;border-radius:5px}
+figcaption{margin-top:15px;color:#405c54;max-width:66ch}
+.dark{background:#153f35;color:#fcfaf2}.dark h2{max-width:17em}.dark p{color:#d4dfd5}
+.columns{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;margin:44px 0}
+.columns article{border-top:1px solid #ffffff59;padding-top:24px}
+footer{flex-wrap:wrap;font-size:14px;padding:38px 0}.links{flex-wrap:wrap}
+@media(max-width:760px){header{padding:18px 0}.brand{font-size:32px}nav{gap:16px;font-size:13px}.hero{background-image:linear-gradient(0deg,#07261ee8,#09291f40),url(/photos/stay.webp);align-items:end;padding:48px 0;min-height:580px}h1{font-size:clamp(46px,10vw,74px)}.hero p{font-size:16px}.layout,.columns{grid-template-columns:1fr;gap:22px}.layout{margin-top:26px}.choices{display:flex;flex-wrap:wrap;gap:6px 18px}button{width:auto;font-size:14px;padding:9px 0;border:0;border-bottom:2px solid transparent}button[aria-pressed=true]{border-color:currentColor}button[aria-pressed=true]:after{content:none}.columns{margin:30px 0}footer{gap:14px}.links{gap:18px}}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="/">Villora</a><nav><a href="#alur">Pratinjau</a><a href="#teknologi">Teknologi</a></nav></header>
+<main>
+<div class="hero"><div class="wrap">
+<h1>Satu vila.<br><em>Empat peran.</em></h1>
+<p>Ikuti satu reservasi di Taman Ubud, dari pilihan tanggal tamu hingga laporan pendapatan pemilik.</p>
+<a class="cta" href="/demo">Coba tur interaktif <span aria-hidden="true" style="width:10px;height:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)"></span></a>
+<small>Perlu akses reviewer · Data dan pembayaran simulasi</small>
+</div></div>
+<section id="alur" class="wrap"><h2>Perjalanan satu reservasi</h2>
+<div class="layout">
+<div class="choices" role="group" aria-label="Pilih layar aplikasi">
+<button data-screen="stay" aria-pressed="true">Pencarian vila</button>
+<button data-screen="checkout" aria-pressed="false">Reservasi</button>
+<button data-screen="tour" aria-pressed="false">Pergantian peran</button>
+<button data-screen="insights" aria-pressed="false">Laporan pemilik</button>
+</div>
+<figure aria-live="polite"><a href="/screens/stay.jpg" target="_blank" rel="noopener" aria-label="Perbesar tampilan aplikasi di tab baru"><picture><source media="(max-width:760px)" srcset="/screens/stay-mobile.jpg"><img src="/screens/stay.jpg" alt="Pencarian vila" loading="lazy"></picture></a>
+<figcaption>Tamu memilih tanggal dan jumlah orang. Hanya unit yang tersedia sepanjang masa inap yang ditawarkan.</figcaption></figure>
+</div></section>
+<section class="dark" id="teknologi"><div class="wrap"><h2>Di balik Villora</h2><div class="columns">
+<article><h3>Kalender</h3><p>Laravel memeriksa ulang tarif saat tamu memesan. Transaksi PostgreSQL mencegah dua reservasi mengunci unit yang sama pada malam yang sama.</p></article>
+<article><h3>Operasional</h3><p>Resepsionis mencatat check-out. Sistem membuat tugas kebersihan yang bisa diselesaikan petugas lewat ponsel. React dan Inertia menampilkan perubahan status.</p></article>
+<article><h3>Asisten</h3><p>FastAPI membantu memilih kutipan dari kebijakan vila dan laporan. Laravel memeriksa sumbernya. Tur ini memakai simulator agar dapat dicoba tanpa API key.</p></article>
+</div><a href="/demo">Masuk sebagai reviewer</a></div></section>
+</main><footer class="wrap"><span>Villora · Sudana Wijaya</span><div class="links"><a href="#alur">Lihat pratinjau</a><a href="#">Kembali ke atas</a></div></footer>
+<script>
+const descriptions = {
+ stay:document.querySelector('figcaption').textContent,
+ checkout:'Tamu memeriksa rincian harga per malam dan kebijakan pembatalan. Setelah dikonfirmasi, tanggal ditahan selama 15 menit untuk pembayaran.',
+ tour:'Beralih dari tamu ke resepsionis, housekeeping, atau pemilik dalam sesi yang sama. Reset tur untuk mengulang skenario tanpa mengubah sesi pengunjung lain.',
+ insights:'Pemilik dapat membandingkan dua periode dan menelusuri asal angka. Tiga malam dihuni dari lima malam siap jual berarti okupansi 60%.'
+};
+const choices = document.querySelectorAll('button[data-screen]');
+choices.forEach(button => button.addEventListener('click', () => {
+ const screen = button.dataset.screen;
+ choices.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+ const path = '/screens/' + screen;
+ document.querySelector('source').srcset = path + '-mobile.jpg';
+ const img = document.querySelector('img');
+ img.alt = button.textContent;
+ img.src = path + '.jpg';
+ document.querySelector('figure a').href = path + '.jpg';
+ document.querySelector('figcaption').textContent = descriptions[screen];
+}));
+</script>
+</body></html>

@@ -2,9 +2,15 @@
 
 AI-Powered Villa Management System
 
-Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M8** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Concierge tamu tersedia di M5 sesuai [blueprint](docs/README.md).
+Villora adalah proyek portofolio untuk reservasi langsung, operasional vila dan laporan pemilik. **M0–M9** menyediakan autentikasi staf, isolasi bisnis, peran dan penugasan properti, katalog unit, fasilitas, foto privat, tarif, versi kebijakan, pencarian tamu, kalender perawatan dan penawaran harga, reservasi, pembayaran simulasi serta refund. Operasional harian, tugas dan laporan tersedia di M4. Concierge tamu tersedia di M5 sesuai [blueprint](docs/README.md).
 
 ![Situs tamu Villora](docs/images/stay.jpg)
+
+## M9 · Portfolio Showcase dan staging HTTPS
+
+[Mulai deployment di VPS Ubuntu](docs/16-belajar-m9.md) · [Halaman portofolio](deploy/showcase/index.html) · [Konfigurasi staging](compose.staging.yaml)
+
+Halaman utama menampilkan studi kasus dan empat pratinjau responsif. Tur di `/demo` menggunakan akses reviewer, data sintetis, simulator pembayaran dan simulator AI. Staging memakai volume terpisah dari tur lokal. Publikasi memerlukan server dan domain milik pengelola.
 
 ## M8 · Gemini API
 

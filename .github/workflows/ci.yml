@@ -94,3 +94,10 @@ jobs:
           docker compose -f compose.demo.yaml exec -T concierge python -c 'from main import health; assert health()["provider"] == "simulator"'
           if docker compose -f compose.demo.yaml exec -T -e CONCIERGE_PROVIDER=gemini concierge python check_gemini.py; then exit 1; fi
           docker compose -f compose.demo.yaml exec -T scheduler php artisan villora:prune-tours
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check HTTPS showcase and restricted reviewer access
+        run: bash scripts/test-staging.sh

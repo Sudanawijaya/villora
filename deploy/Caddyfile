@@ -1,0 +1,38 @@
+{$SITE_HOST} {
+	encode gzip
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	handle / {
+		root * {$SHOWCASE_ROOT:/srv}/site
+		file_server
+	}
+	handle_path /screens/* {
+		root * {$SHOWCASE_ROOT:/srv}/screens
+		file_server
+	}
+	handle_path /photos/* {
+		root * {$SHOWCASE_ROOT:/srv}/photos
+		file_server
+	}
+	handle {
+		basic_auth {
+			reviewer {$REVIEW_HASH}
+		}
+		header {
+			Cache-Control "private, no-store"
+			X-Robots-Tag "noindex, nofollow"
+		}
+		request_body {
+			max_size 8MB
+		}
+		reverse_proxy {$APP_UPSTREAM:web:80} {
+			header_up -Authorization
+			header_up X-Forwarded-Proto https
+		}
+	}
+}
